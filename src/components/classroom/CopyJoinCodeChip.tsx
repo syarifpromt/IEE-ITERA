@@ -1,0 +1,75 @@
+"use client";
+
+import * as React from "react";
+import { Check, Copy } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export interface CopyJoinCodeChipProps {
+  joinCode: string;
+  compact?: boolean;
+  className?: string;
+}
+
+export function CopyJoinCodeChip({
+  joinCode,
+  compact = false,
+  className,
+}: CopyJoinCodeChipProps) {
+  const [copied, setCopied] = React.useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(joinCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = joinCode;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      aria-label={`Salin kode kelas ${joinCode}`}
+      className={cn(
+        "inline-flex h-10 md:h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 font-mono text-xs font-medium tabular-nums transition-colors duration-state-change focus-visible:outline-none focus-visible:border-[#3288C8] focus-visible:ring-2 focus-visible:ring-[#3288C8]/20",
+        copied
+          ? "border-[#059669]/35 bg-[#ECFDF5] text-[#065F46]"
+          : "border-[#DCE4EE] bg-[#EEF2F7] text-[#111827] hover:border-[#3288C8]/45 hover:bg-[#EAF4FB] hover:text-[#0B5AA2]",
+        compact && "h-9 md:h-8 px-2",
+        className
+      )}
+    >
+      {copied ? (
+        <Check
+          className="h-3.5 w-3.5 shrink-0 text-[#059669]"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
+      ) : (
+        <Copy
+          className="h-3.5 w-3.5 shrink-0 text-[#606F86]"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
+      )}
+      <span>
+        {copied
+          ? `Tersalin: ${joinCode}`
+          : compact
+            ? joinCode
+            : `Kode Kelas: ${joinCode}`}
+      </span>
+    </button>
+  );
+}
