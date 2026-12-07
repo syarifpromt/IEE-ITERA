@@ -1,10 +1,9 @@
 <div align="center">
 
-<img src="./public/logo-ti-itera.png" alt="Logo Program Studi Teknik Industri ITERA" width="112" />
+<img src="./docs/screenshots/hero-banner.svg" alt="IEE ITERA — Industrial Engineering E-Learning" width="100%" />
 
-# IEE ITERA
-
-### Industrial Engineering E-Learning — Institut Teknologi Sumatera
+<br />
+<br />
 
 Platform informasi akademik publik, ruang kelas digital, dan asisten evaluasi tugas berbasis **Kecerdasan Buatan Multimodal (*Vision AI*)** untuk ekosistem perkuliahan **Program Studi Teknik Industri, Institut Teknologi Sumatera (ITERA)**.
 
