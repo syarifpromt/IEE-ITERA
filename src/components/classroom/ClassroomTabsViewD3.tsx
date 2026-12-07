@@ -22,6 +22,7 @@ import { CopyJoinCodeChip } from "@/components/classroom/CopyJoinCodeChip";
 import { ResponsivePdfViewer } from "@/components/pdf/ResponsivePdfViewer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AnimatedProgressBar } from "@/components/ui/motion-primitives";
 import {
   Dialog,
   DialogContent,
@@ -452,8 +453,8 @@ export function ClassroomTabsViewD3({
           className={cn(
             "flex items-start gap-2 rounded-md border px-3.5 py-2.5 text-xs leading-5",
             banner.type === "error"
-              ? "border-[#C81E1E]/30 bg-[#FEF2F2] text-[#C81E1E]"
-              : "border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]"
+              ? "animate-iee-shake border-[#C81E1E]/30 bg-[#FEF2F2] text-[#C81E1E]"
+              : "animate-iee-fade-up border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]"
           )}
         >
           {banner.type === "error" ? (
@@ -464,7 +465,7 @@ export function ClassroomTabsViewD3({
             />
           ) : (
             <CheckCircle2
-              className="mt-0.5 h-4 w-4 shrink-0"
+              className="animate-iee-check-pop mt-0.5 h-4 w-4 shrink-0"
               strokeWidth={1.75}
               aria-hidden="true"
             />
@@ -548,7 +549,7 @@ export function ClassroomTabsViewD3({
        * TAB 1: MATERI & MODUL PERKULIAHAN (Pertemuan 1–16)
        * ================================================================== */}
       {activeTab === "materi" && (
-        <section className="flex flex-col gap-4">
+        <section className="animate-iee-fade-up flex flex-col gap-4">
           {materials.length === 0 ? (
             <div className="flex flex-col items-center gap-3 rounded-lg border border-[#DCE4EE] bg-white px-6 py-10 text-center">
               <BookOpen
@@ -576,7 +577,7 @@ export function ClassroomTabsViewD3({
               {materials.map((mat) => (
                 <article
                   key={mat.id}
-                  className="flex flex-col justify-between gap-3.5 rounded-lg border border-[#DCE4EE] bg-white p-4 shadow-[0_1px_3px_rgba(17,24,39,0.03)] transition-colors hover:border-[#CBD5E1]"
+                  className="hover-lift-subtle flex flex-col justify-between gap-3.5 rounded-lg border border-[#DCE4EE] bg-white p-4 shadow-[0_1px_3px_rgba(17,24,39,0.03)] hover:border-[#3288C8]/45"
                 >
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between gap-2">
@@ -619,9 +620,13 @@ export function ClassroomTabsViewD3({
                       type="button"
                       disabled={!mat.signedUrl}
                       onClick={() => setPreviewMaterial(mat)}
-                      className="inline-flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#EEF2F7] px-3 py-2 text-[13px] font-semibold text-[#111827] transition-colors duration-state-change hover:bg-[#EAF4FB] hover:text-[#0B5AA2] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="group/read inline-flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#EEF2F7] px-3 py-2 text-[13px] font-semibold text-[#111827] transition-all duration-150 hover:bg-[#EAF4FB] hover:text-[#0B5AA2] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      <Eye
+                        className="h-4 w-4 transition-transform duration-150 group-hover/read:scale-110"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
                       <span>Baca Modul</span>
                     </button>
 
@@ -632,9 +637,13 @@ export function ClassroomTabsViewD3({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Unduh ${mat.title}`}
-                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#DCE4EE] text-[#334155] transition-colors duration-state-change hover:bg-[#EEF2F7] hover:text-[#0B5AA2]"
+                        className="group/dl inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#DCE4EE] text-[#334155] transition-all duration-150 hover:border-[#3288C8]/45 hover:bg-[#EEF2F7] hover:text-[#0B5AA2] active:scale-95"
                       >
-                        <Download className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                        <Download
+                          className="h-[18px] w-[18px] transition-transform duration-150 group-hover/dl:translate-y-0.5"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
                       </a>
                     )}
                   </div>
@@ -649,7 +658,7 @@ export function ClassroomTabsViewD3({
        * TAB 2: DAFTAR TUGAS & EVALUASI OTOMATIS (Flat Divide-Y List)
        * ================================================================== */}
       {activeTab === "tugas" && (
-        <section className="flex flex-col">
+        <section className="animate-iee-fade-up flex flex-col">
           {isDosen ? (
             lecturerAssignments.length === 0 ? (
               <div className="flex flex-col items-center gap-3 rounded-lg border border-[#DCE4EE] bg-white px-6 py-10 text-center">
@@ -764,15 +773,12 @@ export function ClassroomTabsViewD3({
                             {progressPct}%
                           </span>
                         </div>
-                        <div className="h-2 w-full max-w-[220px] overflow-hidden rounded-full bg-[#EEF2F7]">
-                          <div
-                            className={cn(
-                              "h-full rounded-full",
-                              allValidated ? "bg-[#059669]" : "bg-[#3288C8]"
-                            )}
-                            style={{ width: `${progressPct}%` }}
-                          />
-                        </div>
+                        <AnimatedProgressBar
+                          value={asg.submittedCount}
+                          max={denom}
+                          tone={allValidated ? "emerald" : "cobalt"}
+                          className="h-2 max-w-[220px]"
+                        />
                         <span
                           className={cn(
                             "text-xs",
@@ -798,7 +804,7 @@ export function ClassroomTabsViewD3({
                         <Button
                           asChild
                           variant={allValidated ? "outline" : "default"}
-                          className="min-h-[40px] whitespace-nowrap shrink-0"
+                          className="group min-h-[40px] whitespace-nowrap shrink-0"
                         >
                           <Link href={`/dosen/kelas/${cls.id}/tugas/${asg.id}`}>
                             <span>
@@ -806,7 +812,12 @@ export function ClassroomTabsViewD3({
                                 ? "Lihat Rekap Nilai"
                                 : "Periksa & Validasi"}
                             </span>
-                            {!allValidated && <ArrowRight aria-hidden="true" />}
+                            {!allValidated && (
+                              <ArrowRight
+                                className="transition-transform duration-150 group-hover:translate-x-0.5"
+                                aria-hidden="true"
+                              />
+                            )}
                           </Link>
                         </Button>
                       </div>
@@ -954,8 +965,11 @@ export function ClassroomTabsViewD3({
               </DialogDescription>
             </DialogHeader>
 
-            <form onSubmit={handleUploadMaterial} className="flex flex-col">
-              <div className="flex flex-col gap-3.5 px-4 py-4 sm:px-5">
+            <form
+              onSubmit={handleUploadMaterial}
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 py-4 sm:px-5">
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="mat-meeting">Pertemuan</Label>
@@ -1036,7 +1050,7 @@ export function ClassroomTabsViewD3({
                 </div>
               </div>
 
-              <DialogFooter>
+              <DialogFooter className="shrink-0">
                 <Button
                   type="button"
                   variant="outline"

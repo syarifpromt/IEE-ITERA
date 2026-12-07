@@ -23,6 +23,11 @@ import { ResponsivePdfViewer } from "@/components/pdf/ResponsivePdfViewer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  AnimatedProgressBar,
+  AnimatedScore,
+  ShimmerBar,
+} from "@/components/ui/motion-primitives";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -123,6 +128,7 @@ export function StudentAssignmentSubmissionView({
   } | null>(null);
 
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = React.useState(false);
 
   const isPastDue = serverNowMs > new Date(assignment.due_date).getTime();
   const isValidated = submission?.status === "validated";
@@ -147,10 +153,7 @@ export function StudentAssignmentSubmissionView({
     return map;
   }, [assignment.question_weights]);
 
-  const handleSelectFile = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0] ?? null;
+  const processSelectedFile = async (file: File | null) => {
     setSelectedFile(null);
     setPdfCheck(null);
     setBanner(null);
@@ -170,6 +173,12 @@ export function StudentAssignmentSubmissionView({
     } finally {
       setIsValidating(false);
     }
+  };
+
+  const handleSelectFile = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    await processSelectedFile(event.target.files?.[0] ?? null);
   };
 
   const handleUploadAndSubmit = async (event: React.FormEvent) => {
@@ -405,12 +414,12 @@ export function StudentAssignmentSubmissionView({
 
           {/* Stitch D6/M2: Rapor Evaluasi Tervalidasi Dosen */}
           {isValidated && submission ? (
-            <section className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white shadow-sm">
+            <section className="animate-iee-fade-up overflow-hidden rounded-xl border border-[#DCE4EE] bg-white shadow-sm">
               {/* Emerald Verified Score Header */}
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#059669]/25 bg-[#ECFDF5]/70 px-5 py-4 sm:px-6">
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2
-                    className="h-[22px] w-[22px] shrink-0 text-[#065F46]"
+                    className="animate-iee-check-pop h-[22px] w-[22px] shrink-0 text-[#065F46]"
                     strokeWidth={2}
                     aria-hidden="true"
                   />
@@ -432,7 +441,12 @@ export function StudentAssignmentSubmissionView({
                     Nilai Akhir
                   </span>
                   <span className="font-mono text-[24px] font-bold tabular-nums text-[#065F46]">
-                    {submission.final_score ?? 0} / {assignment.max_score}
+                    <AnimatedScore
+                      value={submission.final_score ?? 0}
+                      animateOnMount
+                      durationMs={420}
+                    />{" "}
+                    / {assignment.max_score}
                   </span>
                 </div>
               </div>
@@ -486,8 +500,13 @@ export function StudentAssignmentSubmissionView({
                             />
                           </div>
                         </summary>
-                        <div className="px-5 pb-4 pt-0.5 text-sm leading-relaxed text-[#334155] sm:px-6">
-                          {item.reasoning_for_student}
+                        <div className="flex flex-col gap-2.5 px-5 pb-4 pt-0.5 text-sm leading-relaxed text-[#334155] sm:px-6">
+                          <AnimatedProgressBar
+                            value={item.awarded_points}
+                            max={item.max_points}
+                            tone={isFullScore ? "emerald" : "auto"}
+                          />
+                          <p>{item.reasoning_for_student}</p>
                         </div>
                       </details>
                     );
@@ -496,12 +515,15 @@ export function StudentAssignmentSubmissionView({
               )}
             </section>
           ) : submission ? (
-            <section className="flex items-start gap-3 rounded-xl border border-[#DCE4EE] bg-white px-5 py-4 sm:px-6 shadow-sm">
-              <Clock
-                className="mt-0.5 h-5 w-5 shrink-0 text-[#0B5AA2]"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
+            <section className="animate-iee-fade-up flex items-start gap-3 rounded-xl border border-[#DCE4EE] bg-white px-5 py-4 sm:px-6 shadow-sm">
+              <div className="relative mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
+                <span className="animate-iee-pulse-ring absolute inline-flex h-4 w-4 rounded-full bg-[#3288C8]/40" />
+                <Clock
+                  className="relative h-5 w-5 text-[#0B5AA2]"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </div>
               <div className="flex flex-col gap-1">
                 <span className="text-[15px] font-semibold text-[#111827]">
                   Menunggu Validasi Dosen Pengampu
@@ -590,13 +612,27 @@ export function StudentAssignmentSubmissionView({
                 >
                   <label
                     htmlFor="student-pdf-upload"
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDraggingFile(true);
+                    }}
+                    onDragLeave={() => setIsDraggingFile(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsDraggingFile(false);
+                      void processSelectedFile(
+                        e.dataTransfer.files?.[0] ?? null
+                      );
+                    }}
                     className={cn(
-                      "flex min-h-[116px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border border-dashed p-4 text-center transition-colors",
-                      pdfCheck?.valid
-                        ? "border-[#059669]/50 bg-[#ECFDF5]/50"
-                        : pdfCheck && !pdfCheck.valid
-                          ? "border-[#C81E1E]/50 bg-[#FEF2F2]"
-                          : "border-[#CBD5E1] bg-[#F4F7FA] hover:border-[#3288C8] hover:bg-[#EAF4FB]/50"
+                      "group flex min-h-[116px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border border-dashed p-4 text-center transition-all duration-150",
+                      isDraggingFile
+                        ? "scale-[1.015] border-[#0B5AA2] bg-[#EAF4FB] shadow-[0_0_0_3px_rgba(50,136,200,0.18)]"
+                        : pdfCheck?.valid
+                          ? "animate-iee-scale-in border-[#059669]/50 bg-[#ECFDF5]/50"
+                          : pdfCheck && !pdfCheck.valid
+                            ? "animate-iee-shake border-[#C81E1E]/50 bg-[#FEF2F2]"
+                            : "border-[#CBD5E1] bg-[#F4F7FA] hover:border-[#3288C8] hover:bg-[#EAF4FB]/50"
                     )}
                   >
                     {isValidating ? (
@@ -604,9 +640,20 @@ export function StudentAssignmentSubmissionView({
                         className="h-5 w-5 animate-spin text-[#0B5AA2]"
                         aria-hidden="true"
                       />
+                    ) : pdfCheck?.valid ? (
+                      <CheckCircle2
+                        className="animate-iee-check-pop h-5 w-5 text-[#059669]"
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
                     ) : (
                       <FileUp
-                        className="h-5 w-5 text-[#0B5AA2]"
+                        className={cn(
+                          "h-5 w-5 text-[#0B5AA2] transition-transform duration-150",
+                          isDraggingFile
+                            ? "-translate-y-1 scale-110"
+                            : "group-hover:-translate-y-0.5"
+                        )}
                         strokeWidth={1.75}
                         aria-hidden="true"
                       />
@@ -678,6 +725,7 @@ export function StudentAssignmentSubmissionView({
                       </>
                     )}
                   </Button>
+                  {isSubmitting && <ShimmerBar />}
                 </form>
               ) : isDeadlineLocked ? (
                 <div className="flex items-start gap-2 rounded-md border border-[#C81E1E]/30 bg-[#FEF2F2] px-3 py-2.5 text-xs text-[#C81E1E]">

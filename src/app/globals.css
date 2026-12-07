@@ -46,6 +46,11 @@
   --input: #cbd5e1;
   --ring: #3288c8;
   --radius: 0.375rem;
+
+  /* Precision Motion Curves (60fps GPU-only) */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --ease-gentle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
@@ -231,4 +236,216 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
+}
+
+/* ============================================================================
+ * IEE ITERA — VoC Motion Engine (GPU-Accelerated transform/opacity Keyframes)
+ * ============================================================================ */
+@keyframes iee-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes iee-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes iee-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes iee-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes iee-dialog-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.975);
+  }
+}
+
+@keyframes iee-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes iee-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes iee-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes iee-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  45% {
+    transform: translateX(3px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes iee-flash-cerulean {
+  0% {
+    box-shadow: 0 0 0 3px rgba(50, 136, 200, 0.28);
+    background-color: #eaf4fb;
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(50, 136, 200, 0);
+    background-color: #ffffff;
+  }
+}
+
+@keyframes iee-pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  75% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.animate-iee-fade-up {
+  animation: iee-fade-up 200ms var(--ease-spring) both;
+}
+
+.animate-iee-fade-in {
+  animation: iee-fade-in 180ms var(--ease-snappy) both;
+}
+
+.animate-iee-scale-in {
+  animation: iee-scale-in 190ms var(--ease-spring) both;
+}
+
+.animate-iee-check-pop {
+  animation: iee-check-pop 280ms var(--ease-spring) both;
+}
+
+.animate-iee-shimmer {
+  animation: iee-shimmer 1.5s var(--ease-gentle) infinite;
+}
+
+.animate-iee-shake {
+  animation: iee-shake 240ms var(--ease-snappy) both;
+}
+
+.animate-iee-flash {
+  animation: iee-flash-cerulean 520ms var(--ease-gentle) both;
+}
+
+.animate-iee-pulse-ring {
+  animation: iee-pulse-ring 1.8s var(--ease-gentle) infinite;
+}
+
+.iee-dialog-overlay[data-state="open"] {
+  animation: iee-fade-in 180ms var(--ease-snappy) both;
+}
+
+.iee-dialog-overlay[data-state="closed"] {
+  animation: iee-overlay-out 140ms var(--ease-snappy) both;
+}
+
+.iee-dialog-content[data-state="open"] {
+  animation: iee-dialog-in 210ms var(--ease-spring) both;
+}
+
+.iee-dialog-content[data-state="closed"] {
+  animation: iee-dialog-out 140ms var(--ease-snappy) both;
+}
+
+.hover-lift-subtle {
+  transition:
+    transform 180ms var(--ease-spring),
+    box-shadow 180ms var(--ease-spring),
+    border-color 150ms ease-out;
+}
+
+.hover-lift-subtle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(11, 90, 162, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-iee-fade-up,
+  .animate-iee-fade-in,
+  .animate-iee-scale-in,
+  .animate-iee-check-pop,
+  .animate-iee-shimmer,
+  .animate-iee-shake,
+  .animate-iee-flash,
+  .animate-iee-pulse-ring,
+  .iee-dialog-overlay[data-state="open"],
+  .iee-dialog-overlay[data-state="closed"],
+  .iee-dialog-content[data-state="open"],
+  .iee-dialog-content[data-state="closed"] {
+    animation: none !important;
+  }
+
+  .hover-lift-subtle:hover {
+    transform: none !important;
+  }
 }

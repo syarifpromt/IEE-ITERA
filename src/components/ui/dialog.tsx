@@ -17,7 +17,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-[#111827]/45 backdrop-blur-[2px] transition-opacity duration-surface-enter",
+      "iee-dialog-overlay fixed inset-0 z-50 bg-[#111827]/45 backdrop-blur-[2px]",
       className
     )}
     {...props}
@@ -36,7 +36,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 z-50 flex max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-[#DCE4EE] bg-white text-[#111827] shadow-[0_1px_3px_rgba(17,24,39,0.08)] focus:outline-none",
+        "iee-dialog-content fixed left-1/2 top-1/2 z-50 flex max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-[#DCE4EE] bg-white text-[#111827] shadow-[0_16px_40px_rgba(15,23,42,0.14)] focus:outline-none",
         className
       )}
       {...props}
@@ -45,7 +45,7 @@ const DialogContent = React.forwardRef<
       {!hideCloseButton && (
         <DialogPrimitive.Close
           aria-label="Tutup jendela"
-          className="absolute right-3 top-3 inline-flex h-9 w-9 md:h-8 md:w-8 cursor-pointer items-center justify-center rounded-md border border-[#DCE4EE] bg-white text-[#606F86] transition-colors duration-state-change hover:bg-[#F4F7FA] hover:text-[#111827] focus-visible:outline-none focus-visible:border-[#3288C8] focus-visible:ring-2 focus-visible:ring-[#3288C8]/20"
+          className="absolute right-3 top-3 inline-flex h-9 w-9 md:h-8 md:w-8 cursor-pointer items-center justify-center rounded-md border border-[#DCE4EE] bg-white text-[#606F86] transition-all duration-150 hover:border-[#CBD5E1] hover:bg-[#F4F7FA] hover:text-[#111827] active:scale-95 focus-visible:outline-none focus-visible:border-[#3288C8] focus-visible:ring-2 focus-visible:ring-[#3288C8]/20"
         >
           <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </DialogPrimitive.Close>
@@ -61,7 +61,7 @@ const DialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col gap-1 border-b border-[#DCE4EE] px-4 py-3.5 pr-12 sm:px-5",
+      "flex flex-col gap-1 border-b border-[#DCE4EE] px-4 py-3.5 pr-14 sm:px-5 sm:pr-14",
       className
     )}
     {...props}

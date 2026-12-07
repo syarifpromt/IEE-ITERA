@@ -24,6 +24,7 @@ import { IeeIteraLogo } from "@/components/brand/IeeIteraLogo";
 import { ResponsivePdfViewer } from "@/components/pdf/ResponsivePdfViewer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ShimmerBar } from "@/components/ui/motion-primitives";
 import {
   Dialog,
   DialogContent,
@@ -558,8 +559,8 @@ export function ProdiManagementWorkspace({
             className={cn(
               "flex items-start gap-2 rounded-md border px-3.5 py-2.5 text-xs leading-5",
               feedbackBanner.type === "error"
-                ? "border-[#C81E1E]/30 bg-[#FEF2F2] text-[#B91C1C]"
-                : "border-emerald-200 bg-emerald-50 text-emerald-800"
+                ? "animate-iee-shake border-[#C81E1E]/30 bg-[#FEF2F2] text-[#B91C1C]"
+                : "animate-iee-fade-up border-emerald-200 bg-emerald-50 text-emerald-800"
             )}
           >
             {feedbackBanner.type === "error" ? (
@@ -570,7 +571,7 @@ export function ProdiManagementWorkspace({
               />
             ) : (
               <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0"
+                className="animate-iee-check-pop mt-0.5 h-4 w-4 shrink-0"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -919,7 +920,7 @@ export function ProdiManagementWorkspace({
                     {pdfValidationMeta && (
                       <p
                         className={cn(
-                          "flex items-center gap-1.5 pt-0.5 text-xs",
+                          "animate-iee-scale-in flex items-center gap-1.5 pt-0.5 text-xs",
                           pdfValidationMeta.valid
                             ? "text-emerald-700"
                             : "text-[#C81E1E]"
@@ -963,6 +964,7 @@ export function ProdiManagementWorkspace({
                       </>
                     )}
                   </Button>
+                  {isUploadingDoc && <ShimmerBar />}
                 </form>
               </section>
 
@@ -1085,9 +1087,9 @@ export function ProdiManagementWorkspace({
 
           <form
             onSubmit={handleSaveSchedule}
-            className="flex flex-col overflow-y-auto"
+            className="flex min-h-0 flex-1 flex-col"
           >
-            <div className="grid grid-cols-1 gap-3.5 px-4 py-4 sm:grid-cols-2 sm:px-5">
+            <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 overflow-y-auto px-4 py-4 sm:grid-cols-2 sm:px-5">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="sch-code">Kode MK</Label>
                 <Input
@@ -1311,7 +1313,7 @@ export function ProdiManagementWorkspace({
               </div>
             </div>
 
-            <DialogFooter>
+            <DialogFooter className="shrink-0">
               <Button
                 type="button"
                 variant="outline"

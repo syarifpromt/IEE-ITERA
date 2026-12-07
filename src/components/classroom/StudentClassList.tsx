@@ -143,8 +143,8 @@ export function StudentClassList({
           className={cn(
             "flex items-start gap-2 rounded-md border px-3.5 py-2.5 text-xs leading-5",
             banner.type === "error"
-              ? "border-[#C81E1E]/30 bg-[#FEF2F2] text-[#C81E1E]"
-              : "border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]"
+              ? "animate-iee-shake border-[#C81E1E]/30 bg-[#FEF2F2] text-[#C81E1E]"
+              : "animate-iee-fade-up border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]"
           )}
         >
           {banner.type === "error" ? (
@@ -155,7 +155,7 @@ export function StudentClassList({
             />
           ) : (
             <CheckCircle2
-              className="mt-0.5 h-4 w-4 shrink-0"
+              className="animate-iee-check-pop mt-0.5 h-4 w-4 shrink-0"
               strokeWidth={1.75}
               aria-hidden="true"
             />
@@ -185,7 +185,7 @@ export function StudentClassList({
           {initialClasses.map((cls) => (
             <article
               key={cls.id}
-              className="flex flex-col justify-between rounded-lg border border-[#DCE4EE] bg-white shadow-[0_1px_3px_rgba(17,24,39,0.03)] transition-colors duration-state-change hover:border-[#3288C8]/50"
+              className="hover-lift-subtle flex flex-col justify-between rounded-lg border border-[#DCE4EE] bg-white shadow-[0_1px_3px_rgba(17,24,39,0.03)] hover:border-[#3288C8]/55"
             >
               <div className="flex flex-col gap-2 px-4 py-4 sm:px-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -216,10 +216,13 @@ export function StudentClassList({
               </div>
 
               <div className="flex items-center justify-end border-t border-[#EEF2F7] bg-[#F4F7FA]/60 px-4 py-3 sm:px-5">
-                <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
+                <Button asChild variant="outline" size="sm" className="group w-full sm:w-auto">
                   <Link href={`/mahasiswa/kelas/${cls.id}`}>
                     <span>Buka Ruang Kelas</span>
-                    <ArrowRight aria-hidden="true" />
+                    <ArrowRight
+                      className="transition-transform duration-150 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </Button>
               </div>

@@ -106,14 +106,14 @@ export default function PdfCanvasInner({
   return (
     <div
       className={cn(
-        "flex h-full min-h-[420px] w-full flex-col overflow-hidden rounded-lg border border-[#DCE4EE] bg-white",
+        "flex h-full min-h-[280px] sm:min-h-[420px] w-full flex-col overflow-hidden rounded-lg border border-[#DCE4EE] bg-white",
         className
       )}
     >
-      {/* Compact Precision PDF Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE4EE] bg-[#F4F7FA] px-3 py-1.5">
+      {/* Compact Precision PDF Toolbar (Single-row on 360px mobile & desktop) */}
+      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#DCE4EE] bg-[#F4F7FA] px-2 py-1.5 sm:gap-2 sm:px-3">
         {/* Page Navigation */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5">
           <Button
             type="button"
             variant="outline"
@@ -121,11 +121,12 @@ export default function PdfCanvasInner({
             onClick={() => goToPage(pageNumber - 1)}
             disabled={pageNumber <= 1 || numPages <= 1}
             aria-label="Halaman sebelumnya"
+            className="h-8 w-8 sm:h-9 sm:w-9 lg:h-8 lg:w-8"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </Button>
 
-          <div className="flex h-10 lg:h-8 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5">
+          <div className="flex h-8 sm:h-9 lg:h-8 items-center gap-1 rounded-md border border-slate-200 bg-white px-2 sm:px-2.5">
             <span className="hidden sm:inline text-xs text-slate-500">
               Hal
             </span>
@@ -161,13 +162,14 @@ export default function PdfCanvasInner({
             onClick={() => goToPage(pageNumber + 1)}
             disabled={numPages <= 1 || pageNumber >= numPages}
             aria-label="Halaman berikutnya"
+            className="h-8 w-8 sm:h-9 sm:w-9 lg:h-8 lg:w-8"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
 
         {/* Zoom & Fit-Width Controls */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5">
           <Button
             type="button"
             variant="outline"
@@ -175,6 +177,7 @@ export default function PdfCanvasInner({
             onClick={handleZoomOut}
             disabled={zoomFactor <= MIN_ZOOM}
             aria-label="Perkecil tampilan file"
+            className="h-8 w-8 sm:h-9 sm:w-9 lg:h-8 lg:w-8"
           >
             <ZoomOut className="h-4 w-4" aria-hidden="true" />
           </Button>
@@ -185,6 +188,7 @@ export default function PdfCanvasInner({
             size="sm"
             onClick={handleFitWidth}
             className={cn(
+              "h-8 px-2 sm:h-9 sm:px-3 lg:h-8",
               isFitWidth && "border-[#3288C8]/50 bg-[#EAF4FB] text-[#0B5AA2]"
             )}
             aria-pressed={isFitWidth}
@@ -203,11 +207,17 @@ export default function PdfCanvasInner({
             onClick={handleZoomIn}
             disabled={zoomFactor >= MAX_ZOOM}
             aria-label="Perbesar tampilan file"
+            className="h-8 w-8 sm:h-9 sm:w-9 lg:h-8 lg:w-8"
           >
             <ZoomIn className="h-4 w-4" aria-hidden="true" />
           </Button>
 
-          <Button asChild variant="outline" size="sm">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="h-8 px-2 sm:h-9 sm:px-3 lg:h-8"
+          >
             <a
               href={fileUrl}
               download={downloadFileName || true}

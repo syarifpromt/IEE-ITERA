@@ -168,10 +168,13 @@ export function LecturerClassList({
               Berita Acara resmi prodi.
             </p>
           </div>
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline" size="sm" className="group">
             <Link href="/dosen/prodi">
               <span>Kelola Info Prodi</span>
-              <ArrowRight aria-hidden="true" />
+              <ArrowRight
+                className="transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </Link>
           </Button>
         </div>
@@ -205,7 +208,7 @@ export function LecturerClassList({
           {classes.map((cls) => (
             <article
               key={cls.id}
-              className="flex flex-col justify-between rounded-lg border border-[#DCE4EE] bg-white shadow-[0_1px_3px_rgba(17,24,39,0.03)] transition-colors duration-state-change hover:border-[#3288C8]/50"
+              className="hover-lift-subtle flex flex-col justify-between rounded-lg border border-[#DCE4EE] bg-white shadow-[0_1px_3px_rgba(17,24,39,0.03)] hover:border-[#3288C8]/55"
             >
               <div className="flex flex-col gap-2 px-4 py-4 sm:px-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -237,10 +240,13 @@ export function LecturerClassList({
 
               <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#EEF2F7] bg-[#F4F7FA]/60 px-4 py-3 sm:px-5">
                 <CopyJoinCodeChip joinCode={cls.join_code} compact />
-                <Button asChild variant="outline" size="sm">
+                <Button asChild variant="outline" size="sm" className="group">
                   <Link href={`/dosen/kelas/${cls.id}`}>
                     <span>Masuk Kelas</span>
-                    <ArrowRight aria-hidden="true" />
+                    <ArrowRight
+                      className="transition-transform duration-150 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </Button>
               </div>
@@ -260,8 +266,11 @@ export function LecturerClassList({
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleCreateClass} className="flex flex-col">
-            <div className="grid grid-cols-1 gap-3.5 px-4 py-4 sm:grid-cols-2 sm:px-5">
+          <form
+            onSubmit={handleCreateClass}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 overflow-y-auto px-4 py-4 sm:grid-cols-2 sm:px-5">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="cls-code">Kode Mata Kuliah</Label>
                 <Input
@@ -350,7 +359,7 @@ export function LecturerClassList({
               </div>
             </div>
 
-            <DialogFooter>
+            <DialogFooter className="shrink-0">
               <Button
                 type="button"
                 variant="outline"

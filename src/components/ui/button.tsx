@@ -4,12 +4,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors duration-state-change focus-visible:outline-none focus-visible:border-[#3288C8] focus-visible:ring-2 focus-visible:ring-[#3288C8]/20 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.75] cursor-pointer select-none",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:border-[#3288C8] focus-visible:ring-2 focus-visible:ring-[#3288C8]/20 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.75] cursor-pointer select-none",
   {
     variants: {
       variant: {
         default:
-          "bg-[#0B5AA2] text-white hover:bg-[#084782] shadow-[0_1px_2px_rgba(11,90,162,0.18)]",
+          "bg-[#0B5AA2] text-white hover:bg-[#084782] shadow-[0_1px_2px_rgba(11,90,162,0.18)] hover:shadow-[0_4px_12px_rgba(11,90,162,0.22)]",
         secondary:
           "border border-[#DCE4EE] bg-white text-[#334155] hover:border-[#CBD5E1] hover:bg-[#F4F7FA] hover:text-[#111827] shadow-[0_1px_2px_rgba(17,24,39,0.03)]",
         outline:

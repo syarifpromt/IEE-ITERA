@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   serverExternalPackages: ["mupdf"],
+  experimental: {
+    // Mencegah infinite reload loop Turbopack HMR akibat cache dev persisten yang korup saat restart / ganti config
+    turbopackFileSystemCacheForDev: false,
+  },
   async headers() {
     return [
       {

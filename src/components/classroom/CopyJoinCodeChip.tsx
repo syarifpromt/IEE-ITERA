@@ -42,9 +42,9 @@ export function CopyJoinCodeChip({
       onClick={handleCopy}
       aria-label={`Salin kode kelas ${joinCode}`}
       className={cn(
-        "inline-flex h-10 md:h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 font-mono text-xs font-medium tabular-nums transition-colors duration-state-change focus-visible:outline-none focus-visible:border-[#3288C8] focus-visible:ring-2 focus-visible:ring-[#3288C8]/20",
+        "group inline-flex h-10 md:h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 font-mono text-xs font-medium tabular-nums transition-all duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:border-[#3288C8] focus-visible:ring-2 focus-visible:ring-[#3288C8]/20",
         copied
-          ? "border-[#059669]/35 bg-[#ECFDF5] text-[#065F46]"
+          ? "border-[#059669]/40 bg-[#ECFDF5] text-[#065F46] shadow-[0_2px_8px_rgba(5,150,105,0.14)]"
           : "border-[#DCE4EE] bg-[#EEF2F7] text-[#111827] hover:border-[#3288C8]/45 hover:bg-[#EAF4FB] hover:text-[#0B5AA2]",
         compact && "h-9 md:h-8 px-2",
         className
@@ -52,13 +52,13 @@ export function CopyJoinCodeChip({
     >
       {copied ? (
         <Check
-          className="h-3.5 w-3.5 shrink-0 text-[#059669]"
-          strokeWidth={1.75}
+          className="animate-iee-check-pop h-3.5 w-3.5 shrink-0 text-[#059669]"
+          strokeWidth={2.25}
           aria-hidden="true"
         />
       ) : (
         <Copy
-          className="h-3.5 w-3.5 shrink-0 text-[#606F86]"
+          className="h-3.5 w-3.5 shrink-0 text-[#606F86] transition-transform duration-150 group-hover:scale-110 group-hover:text-[#0B5AA2]"
           strokeWidth={1.75}
           aria-hidden="true"
         />

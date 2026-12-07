@@ -40,9 +40,13 @@ export default function RootLayout({
     <html
       lang="id"
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${jetBrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-background text-on-surface font-body antialiased selection:bg-cerulean-tint selection:text-primary">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-background text-on-surface font-body antialiased selection:bg-cerulean-tint selection:text-primary"
+      >
         {children}
       </body>
     </html>

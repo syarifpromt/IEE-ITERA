@@ -10,6 +10,7 @@ import {
   Download,
   Eye,
   FileText,
+  LogIn,
   RotateCcw,
   Search,
 } from "lucide-react";
@@ -66,10 +67,7 @@ export function AcademicPublicPortal({
   schedules,
   beritaAcara,
 }: AcademicPublicPortalProps) {
-  const [mobileSection, setMobileSection] = React.useState<"jadwal" | "berita">(
-    "jadwal"
-  );
-  const [activeNav, setActiveNav] = React.useState<"jadwal" | "berita">(
+  const [activeSection, setActiveSection] = React.useState<"jadwal" | "berita">(
     "jadwal"
   );
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -81,6 +79,21 @@ export function AcademicPublicPortal({
   const [previewDoc, setPreviewDoc] = React.useState<BeritaAcaraRow | null>(
     null
   );
+
+  // Sync exclusive section tab when navigating via URL hash (e.g. Mobile Bottom Nav /#berita-acara)
+  React.useEffect(() => {
+    const syncFromHash = () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash === "#berita-acara") {
+        setActiveSection("berita");
+      } else if (hash === "#jadwal-kuliah") {
+        setActiveSection("jadwal");
+      }
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
 
   const parallelClasses = React.useMemo(
     () => getAvailableParallelClasses(schedules),
@@ -103,9 +116,13 @@ export function AcademicPublicPortal({
     [beritaAcara, selectedCategory]
   );
 
-  const latestBerita = React.useMemo(() => {
-    const sorted = filterBeritaAcara(beritaAcara, "all");
-    return sorted[0] ?? null;
+  const beritaCountsByCategory = React.useMemo(() => {
+    const counts: Record<string, number> = { all: beritaAcara.length };
+    for (const item of beritaAcara) {
+      const key = item.category.trim().toLowerCase();
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return counts;
   }, [beritaAcara]);
 
   const uniqueCourseCount = React.useMemo(
@@ -134,11 +151,6 @@ export function AcademicPublicPortal({
 
   const canToggleExpand =
     !hasActiveScheduleFilter && filteredSchedules.length > DEFAULT_VISIBLE_ROWS;
-
-  const parallelRangeLabel =
-    parallelClasses.length > 0
-      ? `${parallelClasses[0]} – ${parallelClasses[parallelClasses.length - 1]}`
-      : "RA – RD";
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#F4F7FA] text-[#111827] flex flex-col">
@@ -175,7 +187,7 @@ export function AcademicPublicPortal({
           </Link>
 
           {/* Mobile Stitch M1 Compact Brand */}
-          <div className="flex md:hidden min-w-0 items-center">
+          <div className="flex md:hidden min-w-0 flex-1 items-center">
             <IeeIteraLogo
               variant="on-light"
               size="sm"
@@ -185,29 +197,19 @@ export function AcademicPublicPortal({
             />
           </div>
 
-          {/* M1 Mobile Single CTA */}
-          <div className="flex md:hidden items-center shrink-0">
+          {/* Unified Institutional Login Button (Mobile & Desktop) */}
+          <div className="flex items-center shrink-0">
             <Link
               href="/login"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#0B5AA2] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#084782]"
+              aria-label="Masuk ke IEE ITERA"
+              className="group inline-flex min-h-[42px] items-center justify-center gap-2 md:gap-2.5 rounded-lg bg-[#0B5AA2] px-3.5 sm:px-4 md:px-5 text-[13px] md:text-[13.5px] font-semibold tracking-[0.01em] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)] transition-all duration-150 hover:bg-[#084782] hover:shadow-[0_4px_12px_rgba(11,90,162,0.24)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8] focus-visible:ring-offset-2 whitespace-nowrap"
             >
-              Masuk
-            </Link>
-          </div>
-
-          {/* D1 Desktop Action Pair */}
-          <div className="hidden md:flex items-center gap-2.5 shrink-0">
-            <Link
-              href="/login"
-              className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#CBD5E1] bg-white px-4 text-[13px] font-semibold text-[#111827] transition-colors duration-state-change hover:bg-[#EEF2F7] whitespace-nowrap"
-            >
-              Masuk Kelas
-            </Link>
-            <Link
-              href="/register"
-              className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#0B5AA2] px-4 text-[13px] font-semibold text-white transition-colors duration-state-change hover:bg-[#084782] whitespace-nowrap"
-            >
-              Daftar Akun
+              <LogIn
+                className="h-[16px] w-[16px] md:h-[17px] md:w-[17px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+              <span>Masuk</span>
             </Link>
           </div>
         </div>
@@ -243,11 +245,14 @@ export function AcademicPublicPortal({
           <rect width="100%" height="100%" fill="url(#stitch-d1-grid)" />
         </svg>
 
-        <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col justify-between gap-8 px-8 py-10 lg:flex-row lg:items-end">
+        <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col gap-5 px-8 py-10">
           <div className="flex max-w-3xl flex-col gap-3.5">
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/15 px-3 py-1 font-mono text-xs font-semibold text-white">
-                <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                <span className="relative flex h-2 w-2 items-center justify-center">
+                  <span className="animate-iee-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#FDE68A]" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#FDE68A]" />
+                </span>
                 <span>Semester Ganjil 2026/2027</span>
               </span>
               <span className="text-[13px] font-medium text-white/85">
@@ -263,108 +268,54 @@ export function AcademicPublicPortal({
               Akses jadwal perkuliahan paralel resmi, arsip Berita Acara program
               studi, dan ruang pengumpulan file tugas terintegrasi evaluasi AI.
             </p>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <a
-              href="#jadwal-kuliah"
-              onClick={() => setActiveNav("jadwal")}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-white px-5 py-2 text-sm font-semibold text-[#0B5AA2] shadow-sm transition-colors duration-state-change hover:bg-[#EAF4FB] whitespace-nowrap"
+            <div
+              className="flex flex-wrap items-center gap-3 pt-1.5"
+              role="tablist"
+              aria-label="Pilih seksi portal publik"
             >
-              <CalendarDays
-                className="h-[18px] w-[18px]"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <span>Lihat Jadwal Kuliah</span>
-            </a>
-            <a
-              href="#berita-acara"
-              onClick={() => setActiveNav("berita")}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/40 bg-[#084782]/60 px-5 py-2 text-sm font-semibold text-white transition-colors duration-state-change hover:bg-[#084782] whitespace-nowrap"
-            >
-              <FileText
-                className="h-[18px] w-[18px]"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <span>Berita Acara</span>
-            </a>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeSection === "jadwal"}
+                onClick={() => setActiveSection("jadwal")}
+                className={cn(
+                  "inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-5 py-2 text-sm font-semibold transition-all duration-200 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B5AA2] whitespace-nowrap",
+                  activeSection === "jadwal"
+                    ? "border-white bg-white text-[#0B5AA2] shadow-[0_4px_14px_rgba(8,71,130,0.28)] hover:bg-[#F1F7FD]"
+                    : "border-white/40 bg-white/10 text-white hover:border-white/65 hover:bg-white/18"
+                )}
+              >
+                <CalendarDays
+                  className="h-[18px] w-[18px] shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>Lihat Jadwal Kuliah</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeSection === "berita"}
+                onClick={() => setActiveSection("berita")}
+                className={cn(
+                  "inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-5 py-2 text-sm font-semibold transition-all duration-200 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B5AA2] whitespace-nowrap",
+                  activeSection === "berita"
+                    ? "border-white bg-white text-[#0B5AA2] shadow-[0_4px_14px_rgba(8,71,130,0.28)] hover:bg-[#F1F7FD]"
+                    : "border-white/40 bg-white/10 text-white hover:border-white/65 hover:bg-white/18"
+                )}
+              >
+                <FileText
+                  className="h-[18px] w-[18px] shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>Arsip Berita Acara</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
-
-      {/* ====================================================================
-       * STITCH D1 (Desktop): DEDICATED PORTAL SECTION NAVIGATION BAR
-       * ==================================================================== */}
-      <nav
-        aria-label="Navigasi Konten Portal"
-        className="hidden md:block border-b border-[#DCE4EE] bg-white"
-      >
-        <div className="mx-auto flex h-12 max-w-[1280px] items-center justify-between gap-6 px-8">
-          <div className="flex h-full items-center gap-7">
-            <a
-              href="#jadwal-kuliah"
-              onClick={() => setActiveNav("jadwal")}
-              className={cn(
-                "inline-flex h-full items-center gap-2 border-b-2 text-[13px] transition-colors duration-state-change whitespace-nowrap",
-                activeNav === "jadwal"
-                  ? "border-[#0B5AA2] font-semibold text-[#0B5AA2]"
-                  : "border-transparent font-medium text-[#334155] hover:text-[#111827]"
-              )}
-            >
-              <CalendarDays
-                className="h-[17px] w-[17px]"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <span>Jadwal Kuliah</span>
-              <span
-                className={cn(
-                  "rounded-[6px] px-1.5 py-0.5 font-mono text-xs tabular-nums",
-                  activeNav === "jadwal"
-                    ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2]"
-                    : "text-[#606F86]"
-                )}
-              >
-                {schedules.length}
-              </span>
-            </a>
-
-            <a
-              href="#berita-acara"
-              onClick={() => setActiveNav("berita")}
-              className={cn(
-                "inline-flex h-full items-center gap-2 border-b-2 text-[13px] transition-colors duration-state-change whitespace-nowrap",
-                activeNav === "berita"
-                  ? "border-[#0B5AA2] font-semibold text-[#0B5AA2]"
-                  : "border-transparent font-medium text-[#334155] hover:text-[#111827]"
-              )}
-            >
-              <FileText
-                className="h-[17px] w-[17px]"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <span>Berita Acara</span>
-              <span
-                className={cn(
-                  "rounded-[6px] px-1.5 py-0.5 font-mono text-xs tabular-nums",
-                  activeNav === "berita"
-                    ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2]"
-                    : "text-[#606F86]"
-                )}
-              >
-                {beritaAcara.length}
-              </span>
-            </a>
-          </div>
-
-          <span className="font-mono text-xs text-[#606F86]">
-            Kurikulum Aktif • Kelas Paralel {parallelRangeLabel.replace(/\s+/g, "")}
-          </span>
-        </div>
-      </nav>
 
       <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-4 px-4 py-4 md:gap-12 md:px-8 md:py-8">
         {/* ================================================================
@@ -413,11 +364,11 @@ export function AcademicPublicPortal({
           <button
             type="button"
             role="tab"
-            aria-selected={mobileSection === "jadwal"}
-            onClick={() => setMobileSection("jadwal")}
+            aria-selected={activeSection === "jadwal"}
+            onClick={() => setActiveSection("jadwal")}
             className={cn(
               "min-h-[44px] cursor-pointer rounded-[6px] text-[13px] transition-colors",
-              mobileSection === "jadwal"
+              activeSection === "jadwal"
                 ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2]"
                 : "font-medium text-[#334155]"
             )}
@@ -427,11 +378,11 @@ export function AcademicPublicPortal({
           <button
             type="button"
             role="tab"
-            aria-selected={mobileSection === "berita"}
-            onClick={() => setMobileSection("berita")}
+            aria-selected={activeSection === "berita"}
+            onClick={() => setActiveSection("berita")}
             className={cn(
               "min-h-[44px] cursor-pointer rounded-[6px] text-[13px] transition-colors",
-              mobileSection === "berita"
+              activeSection === "berita"
                 ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2]"
                 : "font-medium text-[#334155]"
             )}
@@ -445,37 +396,20 @@ export function AcademicPublicPortal({
          * ================================================================ */}
         <section
           id="jadwal-kuliah"
+          role="tabpanel"
           className={cn(
-            "scroll-mt-20 flex flex-col gap-4",
-            mobileSection !== "jadwal" && "hidden md:flex"
+            "scroll-mt-20 flex flex-col gap-4 pb-8",
+            activeSection === "jadwal" ? "animate-iee-fade-up" : "hidden"
           )}
         >
           {/* Desktop Section Title Row */}
           <div className="hidden md:flex flex-wrap items-baseline justify-between gap-4">
-            <div className="flex items-baseline gap-3">
-              <h2 className="text-[22px] font-bold tracking-[-0.2px] text-[#111827]">
-                Jadwal Mata Kuliah Aktif
-              </h2>
-              <span className="font-mono text-xs tabular-nums text-[#606F86]">
-                {filteredSchedules.length} dari {schedules.length} jadwal
-                ditampilkan
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              {hasActiveScheduleFilter && (
-                <button
-                  type="button"
-                  onClick={resetScheduleFilters}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0B5AA2] hover:text-[#084782]"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Reset Filter</span>
-                </button>
-              )}
-              <span className="text-xs font-semibold text-[#606F86]">
-                Semester Ganjil 2026/2027
-              </span>
-            </div>
+            <h2 className="text-[22px] font-bold tracking-[-0.2px] text-[#111827]">
+              Jadwal Mata Kuliah Aktif
+            </h2>
+            <span className="text-xs font-semibold text-[#606F86]">
+              Semester Ganjil 2026/2027
+            </span>
           </div>
 
           {/* Mobile Search & Horizontal Filter Chips (Exact Stitch M1) */}
@@ -566,7 +500,7 @@ export function AcademicPublicPortal({
             {/* Desktop Stitch D1 2-Row Filter Toolbar */}
             <div className="hidden md:flex flex-col gap-3 border-b border-[#DCE4EE] bg-white p-4">
               <div className="grid grid-cols-12 items-center gap-3">
-                <div className="relative col-span-5 flex items-center">
+                <div className="relative col-span-7 lg:col-span-5 flex items-center">
                   <Search
                     aria-hidden="true"
                     strokeWidth={1.75}
@@ -583,7 +517,7 @@ export function AcademicPublicPortal({
                   />
                 </div>
 
-                <div className="col-span-3">
+                <div className="col-span-5 lg:col-span-3">
                   <select
                     id="semester-select"
                     aria-label="Pilih Semester"
@@ -601,7 +535,7 @@ export function AcademicPublicPortal({
                 </div>
 
                 <div
-                  className="col-span-4 flex flex-wrap items-center justify-end gap-1.5"
+                  className="col-span-12 lg:col-span-4 flex flex-wrap items-center justify-start lg:justify-end gap-1.5"
                   role="group"
                   aria-label="Filter Kelas Paralel"
                 >
@@ -613,7 +547,7 @@ export function AcademicPublicPortal({
                     aria-pressed={selectedClass === "all"}
                     onClick={() => setSelectedClass("all")}
                     className={cn(
-                      "min-h-8 cursor-pointer rounded-[6px] border px-3 text-xs font-semibold transition-colors",
+                      "min-h-8 cursor-pointer rounded-[6px] border px-3 text-xs font-semibold transition-all duration-150 active:scale-[0.97]",
                       selectedClass === "all"
                         ? "border-[#3288C8] bg-[#EAF4FB] text-[#0B5AA2]"
                         : "border-[#DCE4EE] bg-white text-[#334155] hover:bg-[#EEF2F7]"
@@ -628,7 +562,7 @@ export function AcademicPublicPortal({
                       aria-pressed={selectedClass === cls}
                       onClick={() => setSelectedClass(cls)}
                       className={cn(
-                        "min-h-8 cursor-pointer rounded-[6px] border px-3 font-mono text-xs font-semibold transition-colors",
+                        "min-h-8 cursor-pointer rounded-[6px] border px-3 font-mono text-xs font-semibold transition-all duration-150 active:scale-[0.97]",
                         selectedClass === cls
                           ? "border-[#3288C8] bg-[#EAF4FB] text-[#0B5AA2]"
                           : "border-[#DCE4EE] bg-white text-[#334155] hover:bg-[#EEF2F7]"
@@ -653,9 +587,9 @@ export function AcademicPublicPortal({
                   aria-pressed={selectedDay === "all"}
                   onClick={() => setSelectedDay("all")}
                   className={cn(
-                    "min-h-8 cursor-pointer rounded-[6px] px-3 text-xs font-semibold transition-colors",
+                    "min-h-8 cursor-pointer rounded-[6px] px-3 text-xs font-semibold transition-all duration-150 active:scale-[0.97]",
                     selectedDay === "all"
-                      ? "bg-[#0B5AA2] text-white"
+                      ? "bg-[#0B5AA2] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)]"
                       : "text-[#334155] hover:bg-[#EEF2F7]"
                   )}
                 >
@@ -668,9 +602,9 @@ export function AcademicPublicPortal({
                     aria-pressed={selectedDay === day}
                     onClick={() => setSelectedDay(day)}
                     className={cn(
-                      "min-h-8 cursor-pointer rounded-[6px] px-3 text-xs font-semibold transition-colors",
+                      "min-h-8 cursor-pointer rounded-[6px] px-3 text-xs font-semibold transition-all duration-150 active:scale-[0.97]",
                       selectedDay === day
-                        ? "bg-[#0B5AA2] text-white"
+                        ? "bg-[#0B5AA2] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)]"
                         : "text-[#334155] hover:bg-[#EEF2F7]"
                     )}
                   >
@@ -682,7 +616,7 @@ export function AcademicPublicPortal({
 
             {/* Empty State */}
             {filteredSchedules.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+              <div className="animate-iee-fade-in flex flex-col items-center gap-3 px-6 py-12 text-center">
                 <p className="text-sm font-semibold text-[#111827]">
                   Tidak ada jadwal kuliah yang cocok
                 </p>
@@ -704,13 +638,14 @@ export function AcademicPublicPortal({
               <>
                 {/* Mobile Stitch M1 Vertical Schedule List (< 768px) */}
                 <div
-                  className="divide-y divide-[#DCE4EE] md:hidden"
+                  key={`mobile-${selectedSemester}-${selectedClass}-${selectedDay}-${showAllRows}`}
+                  className="animate-iee-fade-in divide-y divide-[#DCE4EE] md:hidden"
                   aria-label="Daftar Jadwal Kuliah"
                 >
                   {displayedSchedules.map((item) => (
                     <article
                       key={item.id}
-                      className="flex flex-col gap-1.5 p-4"
+                      className="flex flex-col gap-1.5 p-4 transition-colors duration-150 active:bg-[#EAF4FB]/40"
                     >
                       <div className="flex items-center justify-between font-mono text-xs">
                         <span className="font-semibold text-[#0B5AA2]">
@@ -769,11 +704,14 @@ export function AcademicPublicPortal({
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#DCE4EE] text-[14px]">
+                    <tbody
+                      key={`table-${selectedSemester}-${selectedClass}-${selectedDay}-${showAllRows}`}
+                      className="animate-iee-fade-in divide-y divide-[#DCE4EE] text-[14px]"
+                    >
                       {displayedSchedules.map((item) => (
                         <tr
                           key={item.id}
-                          className="transition-colors duration-state-change hover:bg-[#F4F7FA]/60"
+                          className="transition-colors duration-150 hover:bg-[#EAF4FB]/45"
                         >
                           <td className="whitespace-nowrap py-3.5 px-5 font-mono text-xs font-semibold tabular-nums text-[#0B5AA2]">
                             {item.course_code}
@@ -818,19 +756,25 @@ export function AcademicPublicPortal({
                     <button
                       type="button"
                       onClick={() => setShowAllRows((prev) => !prev)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0B5AA2] transition-colors hover:text-[#084782]"
+                      className="group inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0B5AA2] transition-all duration-150 hover:text-[#084782] active:scale-[0.98]"
                     >
                       {showAllRows ? (
                         <>
                           <span>Ringkas Daftar</span>
-                          <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                          <ChevronUp
+                            className="h-4 w-4 transition-transform duration-150 group-hover:-translate-y-0.5"
+                            aria-hidden="true"
+                          />
                         </>
                       ) : (
                         <>
                           <span>
                             Tampilkan Semua {filteredSchedules.length} Jadwal
                           </span>
-                          <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                          <ChevronDown
+                            className="h-4 w-4 transition-transform duration-150 group-hover:translate-y-0.5"
+                            aria-hidden="true"
+                          />
                         </>
                       )}
                     </button>
@@ -839,31 +783,6 @@ export function AcademicPublicPortal({
               </>
             )}
           </div>
-
-          {/* Mobile Stitch M1 Bottom Preview Card: Berita Acara Terbaru */}
-          {latestBerita && (
-            <section className="flex flex-col gap-3 rounded-xl border border-[#DCE4EE] bg-white p-4 md:hidden">
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-[6px] bg-[#FDF8E8] px-2 py-0.5 text-xs font-semibold text-[#7A5D13]">
-                  Berita Acara Terbaru
-                </span>
-                <span className="font-mono text-xs tabular-nums text-[#606F86]">
-                  {formatIndonesianDate(latestBerita.published_at)}
-                </span>
-              </div>
-              <h2 className="text-base font-semibold leading-snug text-[#111827]">
-                {latestBerita.title}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setPreviewDoc(latestBerita)}
-                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#EEF2F7] px-4 py-2 text-[13px] font-semibold text-[#111827] transition-colors hover:bg-[#EAF4FB] hover:text-[#0B5AA2]"
-              >
-                <Eye className="h-[18px] w-[18px]" aria-hidden="true" />
-                <span>Tinjau &amp; Unduh File</span>
-              </button>
-            </section>
-          )}
         </section>
 
         {/* ================================================================
@@ -871,24 +790,27 @@ export function AcademicPublicPortal({
          * ================================================================ */}
         <section
           id="berita-acara"
+          role="tabpanel"
           className={cn(
             "scroll-mt-20 flex flex-col gap-4 pb-8",
-            mobileSection !== "berita" && "hidden md:flex"
+            activeSection === "berita" ? "animate-iee-fade-up" : "hidden"
           )}
         >
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-col gap-0.5">
-              <h2 className="text-lg md:text-[22px] font-bold tracking-[-0.2px] text-[#111827]">
-                Berita Acara &amp; Pengumuman Resmi Prodi
-              </h2>
-              <p className="text-sm text-[#334155]">
-                Arsip dokumen resmi Program Studi Teknik Industri ITERA dalam
-                format file digital.
-              </p>
-            </div>
+          {/* Section Title Row */}
+          <div className="flex flex-col gap-0.5">
+            <h2 className="text-lg md:text-[22px] font-bold tracking-[-0.2px] text-[#111827]">
+              Berita Acara &amp; Pengumuman Resmi Prodi
+            </h2>
+            <p className="text-sm text-[#606F86]">
+              Arsip dokumen resmi Program Studi Teknik Industri ITERA dalam
+              format file digital.
+            </p>
+          </div>
 
+          {/* Dedicated Full-Width Institutional Category Filter Bar */}
+          <div className="rounded-xl border border-[#DCE4EE] bg-white px-3 py-2.5 md:px-4 md:py-3">
             <div
-              className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-white p-1"
+              className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 [scrollbar-width:none] md:flex-wrap"
               role="group"
               aria-label="Kategori Berita Acara"
             >
@@ -897,30 +819,55 @@ export function AcademicPublicPortal({
                 aria-pressed={selectedCategory === "all"}
                 onClick={() => setSelectedCategory("all")}
                 className={cn(
-                  "min-h-8 cursor-pointer rounded-[6px] px-3 text-xs font-semibold transition-colors",
+                  "inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-all duration-150 active:scale-[0.98] whitespace-nowrap",
                   selectedCategory === "all"
-                    ? "bg-[#0B5AA2] text-white"
-                    : "text-[#334155] hover:bg-[#EEF2F7]"
+                    ? "border-[#0B5AA2] bg-[#0B5AA2] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)]"
+                    : "border-transparent bg-transparent text-[#334155] hover:border-[#DCE4EE] hover:bg-[#F4F7FA] hover:text-[#111827]"
                 )}
               >
-                Semua
-              </button>
-              {BERITA_ACARA_CATEGORIES.map((cat) => (
-                <button
-                  key={cat.value}
-                  type="button"
-                  aria-pressed={selectedCategory === cat.value}
-                  onClick={() => setSelectedCategory(cat.value)}
+                <span>Semua</span>
+                <span
                   className={cn(
-                    "min-h-8 cursor-pointer rounded-[6px] px-3 text-xs font-semibold transition-colors",
-                    selectedCategory === cat.value
-                      ? "bg-[#0B5AA2] text-white"
-                      : "text-[#334155] hover:bg-[#EEF2F7]"
+                    "rounded px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums",
+                    selectedCategory === "all"
+                      ? "bg-white/20 text-white"
+                      : "bg-[#EEF2F7] text-[#606F86]"
                   )}
                 >
-                  {cat.label}
-                </button>
-              ))}
+                  {beritaCountsByCategory.all ?? 0}
+                </span>
+              </button>
+
+              {BERITA_ACARA_CATEGORIES.map((cat) => {
+                const isActive = selectedCategory === cat.value;
+                const count = beritaCountsByCategory[cat.value] ?? 0;
+                return (
+                  <button
+                    key={cat.value}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setSelectedCategory(cat.value)}
+                    className={cn(
+                      "inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-all duration-150 active:scale-[0.98] whitespace-nowrap",
+                      isActive
+                        ? "border-[#0B5AA2] bg-[#0B5AA2] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)]"
+                        : "border-transparent bg-transparent text-[#334155] hover:border-[#DCE4EE] hover:bg-[#F4F7FA] hover:text-[#111827]"
+                    )}
+                  >
+                    <span>{cat.label}</span>
+                    <span
+                      className={cn(
+                        "rounded px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums",
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-[#EEF2F7] text-[#606F86]"
+                      )}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -944,11 +891,14 @@ export function AcademicPublicPortal({
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
+            <div
+              key={`berita-${selectedCategory}`}
+              className="animate-iee-fade-up grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3"
+            >
               {filteredBerita.map((doc) => (
                 <article
                   key={doc.id}
-                  className="flex h-full flex-col justify-between gap-5 rounded-xl border border-[#DCE4EE] bg-white p-5 transition-colors duration-state-change hover:border-[#3288C8]/50"
+                  className="hover-lift-subtle flex h-full flex-col justify-between gap-5 rounded-xl border border-[#DCE4EE] bg-white p-5 hover:border-[#3288C8]/55"
                 >
                   <div className="flex flex-col gap-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -980,10 +930,10 @@ export function AcademicPublicPortal({
                     <button
                       type="button"
                       onClick={() => setPreviewDoc(doc)}
-                      className="inline-flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#EEF2F7] px-3 text-[13px] font-semibold text-[#111827] transition-colors duration-state-change hover:bg-[#EAF4FB] hover:text-[#0B5AA2]"
+                      className="group/preview inline-flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#EEF2F7] px-3 text-[13px] font-semibold text-[#111827] transition-all duration-150 hover:bg-[#EAF4FB] hover:text-[#0B5AA2] active:scale-[0.98]"
                     >
                       <Eye
-                        className="h-[17px] w-[17px]"
+                        className="h-[17px] w-[17px] transition-transform duration-150 group-hover/preview:scale-110"
                         strokeWidth={1.75}
                         aria-hidden="true"
                       />
@@ -996,10 +946,10 @@ export function AcademicPublicPortal({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Unduh File ${doc.title}`}
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#DCE4EE] text-[#334155] transition-colors duration-state-change hover:bg-[#EEF2F7] hover:text-[#0B5AA2]"
+                      className="group/dl inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#DCE4EE] text-[#334155] transition-all duration-150 hover:border-[#3288C8]/45 hover:bg-[#EEF2F7] hover:text-[#0B5AA2] active:scale-[0.96]"
                     >
                       <Download
-                        className="h-[18px] w-[18px]"
+                        className="h-[18px] w-[18px] transition-transform duration-150 group-hover/dl:translate-y-0.5"
                         strokeWidth={1.75}
                         aria-hidden="true"
                       />

@@ -28,6 +28,11 @@ import { ResponsivePdfViewer } from "@/components/pdf/ResponsivePdfViewer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  AnimatedProgressBar,
+  AnimatedScore,
+  ShimmerBar,
+} from "@/components/ui/motion-primitives";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -903,7 +908,7 @@ export function ErgonomicGradingWorkspace({
       enrolledTotal > 0 ? Math.round((items.length / enrolledTotal) * 100) : 0;
 
     return (
-      <div className="min-h-screen w-full bg-[#F4F7FA] text-[#111827] flex flex-col">
+      <div className="animate-iee-fade-in min-h-screen w-full bg-[#F4F7FA] text-[#111827] flex flex-col">
         {/* Sticky Executive Top Bar */}
         <header className="sticky top-0 z-30 border-b border-[#DCE4EE] bg-white/95 backdrop-blur-sm shadow-sm">
           <div className="mx-auto flex min-h-14 max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-8">
@@ -911,10 +916,10 @@ export function ErgonomicGradingWorkspace({
               <Link
                 href={`/dosen/kelas/${cls.id}`}
                 aria-label="Kembali ke Ruang Kelas"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#DCE4EE] text-[#334155] transition-colors duration-state-change hover:bg-[#EEF2F7] hover:text-[#0B5AA2]"
+                className="group inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#DCE4EE] text-[#334155] transition-all duration-150 hover:bg-[#EEF2F7] hover:text-[#0B5AA2] active:scale-95"
               >
                 <ArrowLeft
-                  className="h-[18px] w-[18px]"
+                  className="h-[18px] w-[18px] transition-transform duration-150 group-hover:-translate-x-0.5"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
@@ -1231,7 +1236,7 @@ export function ErgonomicGradingWorkspace({
                                 variant={isValidated ? "outline" : "default"}
                                 size="sm"
                                 onClick={() => selectSubmissionById(sub.id)}
-                                className="min-h-9 gap-1.5 whitespace-nowrap"
+                                className="group min-h-9 gap-1.5 whitespace-nowrap"
                               >
                                 {isValidated ? (
                                   <>
@@ -1241,7 +1246,10 @@ export function ErgonomicGradingWorkspace({
                                 ) : (
                                   <>
                                     <span>Periksa &amp; Validasi</span>
-                                    <ArrowRight aria-hidden="true" />
+                                    <ArrowRight
+                                      className="transition-transform duration-150 group-hover:translate-x-0.5"
+                                      aria-hidden="true"
+                                    />
                                   </>
                                 )}
                               </Button>
@@ -1353,14 +1361,17 @@ export function ErgonomicGradingWorkspace({
                           type="button"
                           variant={isValidated ? "outline" : "default"}
                           onClick={() => selectSubmissionById(sub.id)}
-                          className="min-h-11 w-full gap-1.5"
+                          className="group min-h-11 w-full gap-1.5"
                         >
                           <span>
                             {isValidated
                               ? "Lihat & Edit Nilai"
                               : "Periksa & Validasi"}
                           </span>
-                          <ArrowRight aria-hidden="true" />
+                          <ArrowRight
+                            className="transition-transform duration-150 group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </article>
                     );
@@ -1431,7 +1442,10 @@ export function ErgonomicGradingWorkspace({
 
   // Clean Gradescope/Linear Divide-Y Rubric & Score Editor
   const renderGradingEditorContent = (isMobileView: boolean) => (
-    <div className={cn("flex flex-col", isMobileView && "pb-24")}>
+    <div
+      key={`editor-${activeSubmission.id}`}
+      className={cn("animate-iee-fade-up flex flex-col", isMobileView && "pb-24")}
+    >
       {/* Inline Status / Feedback Alert */}
       {banner && (
         <div className="border-b border-[#DCE4EE] px-4 py-2.5">
@@ -1440,10 +1454,10 @@ export function ErgonomicGradingWorkspace({
             className={cn(
               "flex items-start gap-2 rounded-md border px-3 py-2 text-xs leading-5",
               banner.type === "error"
-                ? "border-[#C81E1E]/30 bg-[#FEF2F2] text-[#C81E1E]"
+                ? "animate-iee-shake border-[#C81E1E]/30 bg-[#FEF2F2] text-[#C81E1E]"
                 : banner.type === "success"
-                  ? "border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]"
-                  : "border-[#3288C8]/30 bg-[#EAF4FB] text-[#0B5AA2]"
+                  ? "animate-iee-fade-up border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]"
+                  : "animate-iee-fade-in border-[#3288C8]/30 bg-[#EAF4FB] text-[#0B5AA2]"
             )}
           >
             {banner.type === "error" ? (
@@ -1454,7 +1468,7 @@ export function ErgonomicGradingWorkspace({
               />
             ) : banner.type === "success" ? (
               <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0"
+                className="animate-iee-check-pop mt-0.5 h-4 w-4 shrink-0"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -1543,6 +1557,10 @@ export function ErgonomicGradingWorkspace({
           </p>
         )}
 
+        {(isRegrading || activeSubmission.status === "grading") && (
+          <ShimmerBar />
+        )}
+
         {/* Evaluation Failure Notice (e.g. Local 9Router Offline) */}
         {(activeSubmission.status === "ai_failed" ||
           activeSubmission.ai_error_message) && (
@@ -1626,7 +1644,7 @@ export function ErgonomicGradingWorkspace({
                       adjustQuestionScore(question.question_number, -1)
                     }
                     className={cn(
-                      "flex cursor-pointer items-center justify-center rounded-lg border border-[#DCE4EE] bg-white font-mono text-sm font-bold text-[#334155] transition-colors duration-state-change hover:bg-[#EEF2F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20",
+                      "flex cursor-pointer items-center justify-center rounded-lg border border-[#DCE4EE] bg-white font-mono text-sm font-bold text-[#334155] transition-all duration-150 hover:border-[#CBD5E1] hover:bg-[#EEF2F7] active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20",
                       isMobileView ? "h-11 w-11 text-base" : "h-8 w-8"
                     )}
                   >
@@ -1647,7 +1665,7 @@ export function ErgonomicGradingWorkspace({
                       updateQuestionScore(question.question_number, parsed);
                     }}
                     className={cn(
-                      "rounded-lg border border-[#CBD5E1] bg-white text-center font-mono text-sm font-bold tabular-nums text-[#111827] focus:border-[#3288C8] focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20",
+                      "rounded-lg border border-[#CBD5E1] bg-white text-center font-mono text-sm font-bold tabular-nums text-[#111827] transition-[border-color,box-shadow] duration-150 focus:border-[#3288C8] focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20",
                       isMobileView ? "h-11 w-14" : "h-8 w-14"
                     )}
                   />
@@ -1661,7 +1679,7 @@ export function ErgonomicGradingWorkspace({
                       adjustQuestionScore(question.question_number, 1)
                     }
                     className={cn(
-                      "flex cursor-pointer items-center justify-center rounded-lg border border-[#DCE4EE] bg-white font-mono text-sm font-bold text-[#334155] transition-colors duration-state-change hover:bg-[#EEF2F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20",
+                      "flex cursor-pointer items-center justify-center rounded-lg border border-[#DCE4EE] bg-white font-mono text-sm font-bold text-[#334155] transition-all duration-150 hover:border-[#CBD5E1] hover:bg-[#EEF2F7] active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20",
                       isMobileView ? "h-11 w-11 text-base" : "h-8 w-8"
                     )}
                   >
@@ -1669,6 +1687,12 @@ export function ErgonomicGradingWorkspace({
                   </button>
                 </div>
               </div>
+
+              <AnimatedProgressBar
+                value={question.awarded_points}
+                max={question.max_points}
+                tone="auto"
+              />
 
               {/* Editable Student Reasoning */}
               <label htmlFor={reasonId} className="flex flex-col gap-1.5">
@@ -1755,19 +1779,19 @@ export function ErgonomicGradingWorkspace({
   // =========================================================================
   if (isDesktopLg) {
     return (
-      <div className="h-dvh w-full bg-[#F4F7FA] text-[#111827] flex flex-col overflow-hidden">
+      <div className="animate-iee-fade-in hidden lg:flex h-dvh w-full bg-[#F4F7FA] text-[#111827] flex-col overflow-hidden">
         {/* Stitch D5: Sticky Precision Top Bar (h-14) */}
         <header className="z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-[#DCE4EE] bg-white px-5 shadow-sm">
           {/* Left: Back to Roster + Assignment Context */}
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               type="button"
               onClick={returnToRoster}
               aria-label="Kembali ke Daftar Mahasiswa"
-              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-white px-2.5 text-xs font-semibold text-[#334155] transition-colors duration-state-change hover:bg-[#EEF2F7] hover:text-[#0B5AA2]"
+              className="group inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-white px-2.5 text-xs font-semibold text-[#334155] transition-all duration-150 hover:bg-[#EEF2F7] hover:text-[#0B5AA2] active:scale-[0.97]"
             >
               <ArrowLeft
-                className="h-4 w-4"
+                className="h-4 w-4 transition-transform duration-150 group-hover:-translate-x-0.5"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -1896,7 +1920,9 @@ export function ErgonomicGradingWorkspace({
             {activeSubmission.is_late ? (
               <Badge variant="gold">Terlambat</Badge>
             ) : (
-              <Badge variant="success">Tepat Waktu</Badge>
+              <Badge variant="success" className="hidden xl:inline-flex">
+                Tepat Waktu
+              </Badge>
             )}
 
             <Badge variant={statusPill.variant} pulseDot={statusPill.pulseDot}>
@@ -2141,7 +2167,8 @@ export function ErgonomicGradingWorkspace({
                     {activeDraft.dirty ? " *" : ""}
                   </span>
                   <span className="font-mono text-[22px] font-bold tabular-nums text-[#0B5AA2]">
-                    {liveTotalScore} / {assignment.max_score}
+                    <AnimatedScore value={liveTotalScore} durationMs={260} /> /{" "}
+                    {assignment.max_score}
                   </span>
                 </div>
 
@@ -2305,7 +2332,7 @@ export function ErgonomicGradingWorkspace({
           )}
         >
           {activeItem.signedSubmissionUrl ? (
-            <div className="h-[calc(100dvh-230px)] min-h-[420px]">
+            <div className="h-[calc(100dvh-230px)] min-h-[320px]">
               <ResponsivePdfViewer
                 fileUrl={activeItem.signedSubmissionUrl}
                 title={`Jawaban ${activeItem.studentName}`}
@@ -2359,7 +2386,7 @@ export function ErgonomicGradingWorkspace({
 
           <div
             className={cn(
-              "h-[calc(100dvh-276px)] min-h-[400px]",
+              "h-[calc(100dvh-276px)] min-h-[300px]",
               !mobileShowQuestionInKunci ? "block" : "hidden"
             )}
           >
@@ -2380,7 +2407,7 @@ export function ErgonomicGradingWorkspace({
 
           <div
             className={cn(
-              "h-[calc(100dvh-276px)] min-h-[400px]",
+              "h-[calc(100dvh-276px)] min-h-[300px]",
               mobileShowQuestionInKunci ? "block" : "hidden"
             )}
           >
@@ -2414,13 +2441,14 @@ export function ErgonomicGradingWorkspace({
       </main>
 
       {/* Thumb-Zone Sticky Bottom Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-between gap-3 border-t border-[#DCE4EE] bg-white px-4 py-2.5 shadow-[0_-2px_10px_rgba(17,24,39,0.05)]">
+      <div className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-between gap-3 border-t border-[#DCE4EE] bg-white px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-2px_10px_rgba(17,24,39,0.05)]">
         <div className="flex flex-col">
           <span className="text-[11px] font-medium text-[#606F86]">
             Total Skor
           </span>
           <span className="font-mono text-base font-semibold tabular-nums text-[#0B5AA2]">
-            {liveTotalScore} / {assignment.max_score}
+            <AnimatedScore value={liveTotalScore} durationMs={260} /> /{" "}
+            {assignment.max_score}
           </span>
         </div>
 

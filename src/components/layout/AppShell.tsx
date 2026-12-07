@@ -74,7 +74,7 @@ export function AppShell({
 
   const desktopItemClass = (active: boolean) =>
     cn(
-      "flex min-h-[40px] items-center gap-3 rounded-[8px] px-3 py-2 text-[13px] transition-colors duration-state-change",
+      "group flex min-h-[40px] items-center gap-3 rounded-[8px] px-3 py-2 text-[13px] transition-all duration-150 active:scale-[0.985] [&_svg]:transition-transform [&_svg]:duration-150 hover:[&_svg]:translate-x-0.5",
       active
         ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2]"
         : "font-medium text-[#334155] hover:bg-[#EEF2F7] hover:text-[#111827]"
@@ -197,10 +197,10 @@ export function AppShell({
                     href={item.href}
                     role="listitem"
                     className={cn(
-                      "flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors duration-state-change",
+                      "flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-all duration-150 active:scale-[0.985]",
                       item.isActive
                         ? "border-[#3288C8]/30 bg-[#EAF4FB]/75"
-                        : "border-transparent hover:bg-[#EEF2F7]"
+                        : "border-transparent hover:border-[#DCE4EE] hover:bg-[#EEF2F7]"
                     )}
                   >
                     <div className="flex min-w-0 flex-col">
@@ -270,10 +270,10 @@ export function AppShell({
               type="submit"
               title="Keluar Akun"
               aria-label="Keluar Akun"
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] text-[#606F86] transition-colors hover:bg-[#FEF2F2] hover:text-[#C81E1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20"
+              className="group inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] text-[#606F86] transition-all duration-150 hover:bg-[#FEF2F2] hover:text-[#C81E1E] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20"
             >
               <LogOut
-                className="h-[18px] w-[18px]"
+                className="h-[18px] w-[18px] transition-transform duration-150 group-hover:translate-x-0.5"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -357,7 +357,7 @@ export function AppShell({
        * ==================================================================== */}
       <nav
         aria-label="Navigasi Bawah"
-        className="fixed bottom-0 left-0 right-0 z-30 grid h-14 grid-cols-4 border-t border-slate-200 bg-white lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-30 grid min-h-14 grid-cols-4 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <Link
           href={isDosen ? "/dosen" : "/mahasiswa"}

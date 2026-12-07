@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AnimatedScore, ShimmerBar } from "@/components/ui/motion-primitives";
 import { createAssignmentAction } from "@/app/dosen/actions";
 import { calculateTotalMaxScore } from "@/lib/ai/schema";
 import {
@@ -87,10 +88,12 @@ export function CreateAssignmentFormD4({
   const [questionFile, setQuestionFile] = React.useState<File | null>(null);
   const [questionCheck, setQuestionCheck] =
     React.useState<PdfValidationResult | null>(null);
+  const [isDraggingQuestion, setIsDraggingQuestion] = React.useState(false);
 
   const [answerKeyFile, setAnswerKeyFile] = React.useState<File | null>(null);
   const [answerKeyCheck, setAnswerKeyCheck] =
     React.useState<PdfValidationResult | null>(null);
+  const [isDraggingAnswerKey, setIsDraggingAnswerKey] = React.useState(false);
 
   const [submitPhase, setSubmitPhase] = React.useState<string | null>(null);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
@@ -131,10 +134,7 @@ export function CreateAssignmentFormD4({
     );
   };
 
-  const handleSelectQuestionPdf = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0] ?? null;
+  const processQuestionFile = async (file: File | null) => {
     setQuestionFile(null);
     setQuestionCheck(null);
     if (!file) return;
@@ -147,10 +147,13 @@ export function CreateAssignmentFormD4({
     if (check.valid) setQuestionFile(file);
   };
 
-  const handleSelectAnswerKeyPdf = async (
+  const handleSelectQuestionPdf = async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const file = event.target.files?.[0] ?? null;
+    await processQuestionFile(event.target.files?.[0] ?? null);
+  };
+
+  const processAnswerKeyFile = async (file: File | null) => {
     setAnswerKeyFile(null);
     setAnswerKeyCheck(null);
     if (!file) return;
@@ -161,6 +164,12 @@ export function CreateAssignmentFormD4({
     });
     setAnswerKeyCheck(check);
     if (check.valid) setAnswerKeyFile(file);
+  };
+
+  const handleSelectAnswerKeyPdf = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    await processAnswerKeyFile(event.target.files?.[0] ?? null);
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -331,7 +340,7 @@ export function CreateAssignmentFormD4({
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md border border-[#C81E1E]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-xs leading-5 text-[#C81E1E]"
+          className="animate-iee-shake flex items-start gap-2 rounded-md border border-[#C81E1E]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-xs leading-5 text-[#C81E1E]"
         >
           <AlertCircle
             className="mt-0.5 h-4 w-4 shrink-0"
@@ -538,7 +547,7 @@ export function CreateAssignmentFormD4({
               {weights.map((row) => (
                 <div
                   key={row.uid}
-                  className="grid grid-cols-12 items-center gap-2.5 bg-white px-3.5 py-2.5"
+                  className="animate-iee-fade-up grid grid-cols-12 items-center gap-2.5 bg-white px-3.5 py-2.5 transition-colors hover:bg-[#F8FAFC]/70"
                 >
                   <div className="col-span-4 sm:col-span-2">
                     <Input
@@ -613,7 +622,8 @@ export function CreateAssignmentFormD4({
                 </span>
               </div>
               <span className="font-mono text-[22px] font-bold tabular-nums text-[#0B5AA2]">
-                {liveTotalMaxScore} Poin
+                <AnimatedScore value={liveTotalMaxScore} durationMs={260} />{" "}
+                Poin
               </span>
             </div>
           </section>
@@ -639,26 +649,49 @@ export function CreateAssignmentFormD4({
                   File Soal (Tampil ke Mahasiswa)
                 </Label>
                 {questionCheck?.valid && (
-                  <span className="rounded-[6px] bg-[#ECFDF5] px-2 py-0.5 text-xs font-semibold text-[#065F46]">
+                  <span className="animate-iee-scale-in rounded-[6px] bg-[#ECFDF5] px-2 py-0.5 text-xs font-semibold text-[#065F46]">
                     Terunggah
                   </span>
                 )}
               </div>
               <label
                 htmlFor="pdf-soal"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDraggingQuestion(true);
+                }}
+                onDragLeave={() => setIsDraggingQuestion(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDraggingQuestion(false);
+                  void processQuestionFile(e.dataTransfer.files?.[0] ?? null);
+                }}
                 className={cn(
-                  "flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-dashed px-4 py-3.5 transition-colors",
-                  questionCheck?.valid
-                    ? "border-[#3288C8] bg-[#F4F7FA]"
-                    : questionCheck && !questionCheck.valid
-                      ? "border-[#C81E1E] bg-[#FEF2F2]"
-                      : "border-[#CBD5E1] bg-[#F4F7FA] hover:border-[#3288C8] hover:bg-[#EAF4FB]/50"
+                  "group flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-dashed px-4 py-3.5 transition-all duration-150",
+                  isDraggingQuestion
+                    ? "scale-[1.01] border-[#0B5AA2] bg-[#EAF4FB] shadow-[0_0_0_3px_rgba(50,136,200,0.16)]"
+                    : questionCheck?.valid
+                      ? "border-[#3288C8] bg-[#F4F7FA]"
+                      : questionCheck && !questionCheck.valid
+                        ? "animate-iee-shake border-[#C81E1E] bg-[#FEF2F2]"
+                        : "border-[#CBD5E1] bg-[#F4F7FA] hover:border-[#3288C8] hover:bg-[#EAF4FB]/50"
                 )}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FB] text-[#0B5AA2]">
+                  <div
+                    className={cn(
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FB] text-[#0B5AA2] transition-transform duration-150",
+                      isDraggingQuestion
+                        ? "-translate-y-0.5 scale-105"
+                        : "group-hover:-translate-y-0.5"
+                    )}
+                  >
                     {questionFile ? (
-                      <FileText className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                      <FileText
+                        className="animate-iee-check-pop h-5 w-5"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
                     ) : (
                       <FileUp className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                     )}
@@ -701,18 +734,44 @@ export function CreateAssignmentFormD4({
               </div>
               <label
                 htmlFor="pdf-kunci"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDraggingAnswerKey(true);
+                }}
+                onDragLeave={() => setIsDraggingAnswerKey(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDraggingAnswerKey(false);
+                  void processAnswerKeyFile(e.dataTransfer.files?.[0] ?? null);
+                }}
                 className={cn(
-                  "flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-dashed px-4 py-3.5 transition-colors",
-                  answerKeyCheck?.valid
-                    ? "border-[#C9A236] bg-[#FDF8E8]/45"
-                    : answerKeyCheck && !answerKeyCheck.valid
-                      ? "border-[#C81E1E] bg-[#FEF2F2]"
-                      : "border-[#C9A236]/70 bg-[#FDF8E8]/35 hover:bg-[#FDF8E8]/70"
+                  "group flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-dashed px-4 py-3.5 transition-all duration-150",
+                  isDraggingAnswerKey
+                    ? "scale-[1.01] border-[#C9A236] bg-[#FDF8E8] shadow-[0_0_0_3px_rgba(201,162,54,0.18)]"
+                    : answerKeyCheck?.valid
+                      ? "border-[#C9A236] bg-[#FDF8E8]/45"
+                      : answerKeyCheck && !answerKeyCheck.valid
+                        ? "animate-iee-shake border-[#C81E1E] bg-[#FEF2F2]"
+                        : "border-[#C9A236]/70 bg-[#FDF8E8]/35 hover:bg-[#FDF8E8]/70"
                 )}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FDF8E8] text-[#7A5D13]">
-                    <Lock className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  <div
+                    className={cn(
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FDF8E8] text-[#7A5D13] transition-transform duration-150",
+                      isDraggingAnswerKey
+                        ? "-translate-y-0.5 scale-105"
+                        : "group-hover:-translate-y-0.5"
+                    )}
+                  >
+                    <Lock
+                      className={cn(
+                        "h-5 w-5",
+                        answerKeyCheck?.valid && "animate-iee-check-pop"
+                      )}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                   </div>
                   <div className="flex min-w-0 flex-col">
                     <span className="truncate text-[13px] font-semibold text-[#111827]">
@@ -873,10 +932,14 @@ export function CreateAssignmentFormD4({
                     Komponen Rubrik
                   </span>
                   <span className="font-mono text-sm font-semibold tabular-nums text-[#111827]">
-                    {weights.length} Soal • {liveTotalMaxScore} Poin
+                    {weights.length} Soal •{" "}
+                    <AnimatedScore value={liveTotalMaxScore} durationMs={260} />{" "}
+                    Poin
                   </span>
                 </div>
               </div>
+
+              {submitPhase && <ShimmerBar />}
 
               <div className="flex items-center justify-end gap-3 border-t border-[#DCE4EE] pt-3">
                 <Button asChild variant="outline" className="min-h-11 px-5">

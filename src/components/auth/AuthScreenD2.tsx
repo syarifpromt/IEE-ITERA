@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import {
   AlertCircle,
   ArrowLeft,
+  Check,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -85,7 +86,18 @@ export function AuthScreenD2({
   const [registerEmail, setRegisterEmail] = React.useState("");
   const [loginEmail, setLoginEmail] = React.useState("");
   const [loginPassword, setLoginPassword] = React.useState("");
+  const [justFilledEmail, setJustFilledEmail] = React.useState<string | null>(
+    null
+  );
+  const [fillFlashKey, setFillFlashKey] = React.useState(0);
+  const fillTimerRef = React.useRef<number | null>(null);
   const [showRegisterPassword, setShowRegisterPassword] = React.useState(false);
+
+  React.useEffect(() => {
+    return () => {
+      if (fillTimerRef.current) window.clearTimeout(fillTimerRef.current);
+    };
+  }, []);
   const [showLoginPassword, setShowLoginPassword] = React.useState(false);
   const [devRole, setDevRole] = React.useState<DevPrototypeRole>("mahasiswa");
   const [manualDevOverride, setManualDevOverride] = React.useState(false);
@@ -277,10 +289,10 @@ export function AuthScreenD2({
           <div className="hidden lg:flex items-center justify-between gap-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#334155] transition-colors hover:text-[#0B5AA2]"
+              className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-[#334155] transition-colors hover:text-[#0B5AA2]"
             >
               <ArrowLeft
-                className="h-4 w-4"
+                className="h-4 w-4 transition-transform duration-150 group-hover:-translate-x-0.5"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -415,7 +427,7 @@ export function AuthScreenD2({
                   {loginState.status === "error" && loginState.message && (
                     <div
                       role="alert"
-                      className="flex items-start gap-2 rounded-md border border-[#C81E1E]/30 bg-[#FEF2F2] px-3 py-2.5 text-xs leading-5 text-[#B91C1C]"
+                      className="animate-iee-shake flex items-start gap-2 rounded-md border border-[#C81E1E]/30 bg-[#FEF2F2] px-3 py-2.5 text-xs leading-5 text-[#B91C1C]"
                     >
                       <AlertCircle
                         className="mt-0.5 h-4 w-4 shrink-0"
@@ -429,6 +441,7 @@ export function AuthScreenD2({
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="login-email">Email Kampus ITERA</Label>
                     <Input
+                      key={`login-email-${fillFlashKey}`}
                       id="login-email"
                       name="email"
                       type="email"
@@ -436,6 +449,7 @@ export function AuthScreenD2({
                       required
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
+                      className={cn(fillFlashKey > 0 && "animate-iee-flash")}
                       placeholder={
                         allowDevEmails
                           ? "nama@student.itera.ac.id atau email uji coba"
@@ -453,6 +467,7 @@ export function AuthScreenD2({
                     <Label htmlFor="login-password">Kata Sandi</Label>
                     <div className="relative flex items-center">
                       <Input
+                        key={`login-pass-${fillFlashKey}`}
                         id="login-password"
                         name="password"
                         type={showLoginPassword ? "text" : "password"}
@@ -461,7 +476,7 @@ export function AuthScreenD2({
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
                         placeholder="Masukkan kata sandi"
-                        className="pr-10"
+                        className={cn("pr-10", fillFlashKey > 0 && "animate-iee-flash")}
                       />
                       <button
                         type="button"
@@ -517,7 +532,7 @@ export function AuthScreenD2({
                 {/* Quick-Fill Supabase Dummy Prototype Accounts (when ALLOW_DEV_EMAILS=true) */}
                 {allowDevEmails && (
                   <div className="mt-5 rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] p-3.5">
-                    <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5">
                       <span className="text-xs font-semibold text-[#111827]">
                         Akun Dummy Supabase (Klik untuk isi otomatis)
                       </span>
@@ -531,6 +546,7 @@ export function AuthScreenD2({
                         const isSelected =
                           loginEmail.trim().toLowerCase() ===
                           acc.email.toLowerCase();
+                        const isJustFilled = justFilledEmail === acc.email;
                         return (
                           <button
                             key={acc.email}
@@ -538,12 +554,22 @@ export function AuthScreenD2({
                             onClick={() => {
                               setLoginEmail(acc.email);
                               setLoginPassword(acc.password);
+                              setJustFilledEmail(acc.email);
+                              setFillFlashKey((k) => k + 1);
+                              if (fillTimerRef.current) {
+                                window.clearTimeout(fillTimerRef.current);
+                              }
+                              fillTimerRef.current = window.setTimeout(() => {
+                                setJustFilledEmail(null);
+                              }, 1500);
                             }}
                             className={cn(
-                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-3 py-2 text-left transition-colors",
-                              isSelected
-                                ? "border-[#3288C8] bg-[#EAF4FB]"
-                                : "border-[#DCE4EE] bg-white hover:border-[#CBD5E1] hover:bg-[#F8FAFC]"
+                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-3 py-2 text-left transition-all duration-150 active:scale-[0.99]",
+                              isJustFilled
+                                ? "border-[#059669]/45 bg-[#ECFDF5]"
+                                : isSelected
+                                  ? "border-[#3288C8] bg-[#EAF4FB]"
+                                  : "border-[#DCE4EE] bg-white hover:border-[#CBD5E1] hover:bg-[#F8FAFC]"
                             )}
                           >
                             <div className="min-w-0 flex-1">
@@ -556,8 +582,26 @@ export function AuthScreenD2({
                                 {acc.email}
                               </div>
                             </div>
-                            <span className="shrink-0 rounded bg-[#EEF2F7] px-2 py-0.5 font-mono text-[11px] font-medium text-[#0B5AA2]">
-                              Isi
+                            <span
+                              className={cn(
+                                "inline-flex shrink-0 items-center gap-1 rounded px-2 py-0.5 font-mono text-[11px] font-medium transition-colors",
+                                isJustFilled
+                                  ? "bg-[#059669]/15 text-[#065F46]"
+                                  : "bg-[#EEF2F7] text-[#0B5AA2]"
+                              )}
+                            >
+                              {isJustFilled ? (
+                                <>
+                                  <Check
+                                    className="animate-iee-check-pop h-3 w-3"
+                                    strokeWidth={2.25}
+                                    aria-hidden="true"
+                                  />
+                                  <span>Terisi</span>
+                                </>
+                              ) : (
+                                "Isi"
+                              )}
                             </span>
                           </button>
                         );
@@ -588,7 +632,7 @@ export function AuthScreenD2({
                     registerState.message && (
                       <div
                         role="alert"
-                        className="flex items-start gap-2 rounded-md border border-[#C81E1E]/30 bg-[#FEF2F2] px-3 py-2.5 text-xs leading-5 text-[#B91C1C]"
+                        className="animate-iee-shake flex items-start gap-2 rounded-md border border-[#C81E1E]/30 bg-[#FEF2F2] px-3 py-2.5 text-xs leading-5 text-[#B91C1C]"
                       >
                         <AlertCircle
                           className="mt-0.5 h-4 w-4 shrink-0"
@@ -603,10 +647,10 @@ export function AuthScreenD2({
                     registerState.message && (
                       <div
                         role="status"
-                        className="flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs leading-5 text-emerald-800"
+                        className="animate-iee-fade-up flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs leading-5 text-emerald-800"
                       >
                         <CheckCircle2
-                          className="mt-0.5 h-4 w-4 shrink-0"
+                          className="animate-iee-check-pop mt-0.5 h-4 w-4 shrink-0"
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />
@@ -652,12 +696,13 @@ export function AuthScreenD2({
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                       <Label htmlFor="reg-email">Email Kampus ITERA</Label>
                       {registerEmail.trim().length > 0 && (
                         <span
+                          key={`${emailDetection.domainKind}-${emailDetection.role ?? "none"}-${emailDetection.isProdiAdmin}`}
                           className={cn(
-                            "inline-flex items-center gap-1.5 text-xs font-semibold",
+                            "animate-iee-scale-in inline-flex items-center gap-1.5 text-xs font-semibold",
                             emailDetection.isValid
                               ? emailDetection.isProdiAdmin
                                 ? "text-[#7A5D13]"
@@ -667,18 +712,32 @@ export function AuthScreenD2({
                               : "text-[#C81E1E]"
                           )}
                         >
-                          <span
-                            className={cn(
-                              "h-1.5 w-1.5 rounded-full",
-                              emailDetection.isValid
-                                ? emailDetection.isProdiAdmin
-                                  ? "bg-[#C9A236]"
-                                  : emailDetection.role === "dosen"
-                                    ? "bg-[#3288C8]"
-                                    : "bg-[#059669]"
-                                : "bg-[#C81E1E]"
+                          <span className="relative flex h-2 w-2 items-center justify-center">
+                            {emailDetection.isValid && (
+                              <span
+                                className={cn(
+                                  "animate-iee-pulse-ring absolute inline-flex h-full w-full rounded-full",
+                                  emailDetection.isProdiAdmin
+                                    ? "bg-[#C9A236]"
+                                    : emailDetection.role === "dosen"
+                                      ? "bg-[#3288C8]"
+                                      : "bg-[#059669]"
+                                )}
+                              />
                             )}
-                          />
+                            <span
+                              className={cn(
+                                "relative inline-flex h-1.5 w-1.5 rounded-full",
+                                emailDetection.isValid
+                                  ? emailDetection.isProdiAdmin
+                                    ? "bg-[#C9A236]"
+                                    : emailDetection.role === "dosen"
+                                      ? "bg-[#3288C8]"
+                                      : "bg-[#059669]"
+                                  : "bg-[#C81E1E]"
+                              )}
+                            />
+                          </span>
                           <span>{emailDetection.label}</span>
                         </span>
                       )}
