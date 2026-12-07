@@ -7,11 +7,11 @@
 
 Platform informasi akademik publik, ruang kelas digital, dan asisten evaluasi tugas berbasis **Kecerdasan Buatan Multimodal (*Vision AI*)** untuk ekosistem perkuliahan **Program Studi Teknik Industri, Institut Teknologi Sumatera (ITERA)**.
 
+![Status](https://img.shields.io/badge/Status-Prototipe_Fungsional-F59E0B?style=flat-square)
 [![Next.js](https://img.shields.io/badge/Next.js-Web_Platform-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-Interactive_UI-149ECA?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Type_Safe-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-Modern_Design-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-Cloud_Database-3FCF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
 [![Vision AI](https://img.shields.io/badge/Multimodal_AI-Assisted_Grading-6366F1?style=flat-square)](#alur-evaluasi-berbantuan-ai)
 
 [Tentang Proyek](#tentang-proyek) •
@@ -37,6 +37,9 @@ Melalui **IEE ITERA**, tiga pilar kegiatan akademik disatukan ke dalam satu ruan
 1. **Pusat Informasi Akademik Terbuka** — Memudahkan mahasiswa, dosen, dan publik melihat jadwal perkuliahan aktif lintas semester beserta pengumuman dan Berita Acara resmi Program Studi tanpa harus berpindah-pindah kanal informasi.
 2. **Ruang Kelas & Penugasan Digital Terstruktur** — Menyederhanakan distribusi modul materi mingguan dan pengumpulan berkas tugas PDF dalam ruang kelas paralel yang terorganisasi.
 3. **Evaluasi Tugas Berbantuan AI (*Human-in-the-Loop*)** — Memanfaatkan teknologi pembacaan dokumen visual (*Multimodal Vision AI*) untuk membantu Dosen menyusun draf penilaian dan masukan per nomor soal secara cepat, dengan tetap menempatkan **keputusan serta pengesahan nilai akhir sepenuhnya di tangan Dosen Pengampu**.
+
+> [!IMPORTANT]
+> **Status Pengembangan — Prototipe Fungsional**: Proyek **IEE ITERA** saat ini berada pada tahap **prototipe** untuk pengujian konsep dan validasi alur kerja akademik. Penggunaan layanan *cloud* seperti **Supabase** dan **Vercel** bersifat **sementara** untuk kebutuhan demonstrasi prototipe, dengan rancangan arsitektur modular yang disiapkan agar ke depannya dapat dimigrasikan ke infrastruktur server internal maupun sistem informasi resmi kampus.
 
 ---
 
@@ -124,7 +127,8 @@ flowchart LR
 | :--- | :--- | :--- |
 | **Aplikasi Web & Antarmuka** | Next.js, React, TypeScript, Tailwind CSS | Menyajikan antarmuka web modern yang cepat, responsif di perangkat desktop maupun seluler, dan ergonomis. |
 | **Mesin Dokumen PDF** | MuPDF WebAssembly & React-PDF | Menampilkan dokumen secara tajam di ruang kerja *Split-Screen* serta memproses halaman PDF untuk analisis visual. |
-| **Basis Data & Keamanan** | Supabase (PostgreSQL, Auth, & Storage) | Mengelola autentikasi email kampus ITERA, penyimpanan dokumen PDF terisolasi, dan keamanan hak akses berbasis peran (*Row Level Security*). |
+| **Basis Data & Penyimpanan** | PostgreSQL & Storage *(Sementara via Supabase)* | Mengelola basis data relasional, autentikasi email kampus, serta penyimpanan dokumen PDF terisolasi selama tahap uji coba prototipe. |
+| **Penayangan Aplikasi** | Cloud Web Hosting *(Sementara via Vercel)* | Menayangkan lingkungan demonstrasi prototipe sebelum integrasi atau migrasi ke server mandiri/institusi. |
 | **Kecerdasan Buatan** | Multimodal Vision AI (Gemini & GPT) | Membaca dokumen jawaban secara visual dan menyusun draf evaluasi terstruktur sesuai bobot soal yang ditetapkan Dosen. |
 
 ---
