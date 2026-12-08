@@ -119,21 +119,21 @@ export function AnimatedProgressBar({
 
   const resolvedColor =
     tone === "emerald"
-      ? "bg-[#059669]"
+      ? "bg-[#059669] dark:bg-[#10B981]"
       : tone === "gold"
-        ? "bg-[#C9A236]"
+        ? "bg-[#C9A236] dark:bg-[#EAB308]"
         : tone === "cobalt"
-          ? "bg-[#0B5AA2]"
+          ? "bg-[#0B5AA2] dark:bg-[#38BDF8]"
           : ratio >= 0.85
-            ? "bg-[#059669]"
+            ? "bg-[#059669] dark:bg-[#10B981]"
             : ratio >= 0.6
-              ? "bg-[#0B5AA2]"
-              : "bg-[#C9A236]";
+              ? "bg-[#0B5AA2] dark:bg-[#38BDF8]"
+              : "bg-[#C9A236] dark:bg-[#EAB308]";
 
   return (
     <div
       className={cn(
-        "h-1.5 w-full overflow-hidden rounded-full bg-[#EEF2F7]",
+        "h-1.5 w-full overflow-hidden rounded-full bg-[#EEF2F7] dark:bg-[#1E293B]",
         className
       )}
       aria-hidden="true"
@@ -162,12 +162,12 @@ export function ShimmerBar({ className }: ShimmerBarProps) {
   return (
     <div
       className={cn(
-        "relative h-1.5 w-full overflow-hidden rounded-full bg-[#EAF4FB]",
+        "relative h-1.5 w-full overflow-hidden rounded-full bg-[#EAF4FB] dark:bg-[#0F2942]",
         className
       )}
       aria-hidden="true"
     >
-      <div className="animate-iee-shimmer absolute inset-y-0 left-0 w-2/5 rounded-full bg-gradient-to-r from-transparent via-[#0B5AA2] to-transparent" />
+      <div className="animate-iee-shimmer absolute inset-y-0 left-0 w-2/5 rounded-full bg-gradient-to-r from-transparent via-[#0B5AA2] dark:via-[#38BDF8] to-transparent" />
     </div>
   );
 }

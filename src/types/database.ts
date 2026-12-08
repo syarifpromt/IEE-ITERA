@@ -57,6 +57,50 @@ export interface ClassRow {
   join_code: string;
   lecturer_id: string;
   created_at: string;
+  sks?: number | null;
+  day_of_week?: string | null;
+  start_time?: string | null;
+  end_time?: string | null;
+  room?: string | null;
+}
+
+export type ExamType = "UTS" | "UAS";
+
+export type ExamMode =
+  | "Close Book"
+  | "Open Book"
+  | "Take Home"
+  | "Praktikum / Proyek";
+
+export interface ExamScheduleRow {
+  id: string;
+  exam_type: ExamType;
+  course_code: string;
+  course_name: string;
+  class_parallel: string;
+  academic_year: string;
+  exam_date: string;
+  start_time: string;
+  end_time: string;
+  room: string;
+  exam_mode: ExamMode;
+  notes: string | null;
+  semester?: number | null;
+  updated_by: string | null;
+  created_at: string;
+}
+
+export type CampusRoomType = "Kelas Teori" | "Laboratorium" | "Aula";
+
+export interface CampusRoomRow {
+  id: string;
+  room_code: string;
+  building: string;
+  room_type: CampusRoomType;
+  capacity: number;
+  is_active: boolean;
+  updated_by: string | null;
+  created_at: string;
 }
 
 export interface ClassMemberRow {
@@ -64,6 +108,44 @@ export interface ClassMemberRow {
   class_id: string;
   student_id: string;
   joined_at: string;
+}
+
+export type ClassLecturerRole = "koordinator" | "pengajar";
+
+export interface ClassLecturerRow {
+  id: string;
+  class_id: string;
+  lecturer_id: string;
+  role_label: ClassLecturerRole;
+  joined_at: string;
+}
+
+export interface ClassTeachingLecturerItem {
+  id: string;
+  full_name: string;
+  nim_nip: string | null;
+  email: string | null;
+  role_label: ClassLecturerRole | "jadwal_prodi";
+  isPrimaryCreator: boolean;
+  isRegisteredAccount: boolean;
+}
+
+export interface ClassStudentRosterItem {
+  student_id: string;
+  full_name: string;
+  nim_nip: string;
+  joined_at: string;
+  isCurrentUser?: boolean;
+  email?: string | null;
+  submittedCount?: number;
+  totalAssignments?: number;
+}
+
+export interface ProdiLecturerOption {
+  id: string;
+  full_name: string;
+  nim_nip: string;
+  email: string;
 }
 
 export interface CourseMaterialRow {
@@ -180,6 +262,8 @@ export interface StudentSafeSubmissionRow {
   final_score: number | null;
   student_feedback: StudentFeedbackItem[] | { questions?: StudentFeedbackItem[] } | null;
   lecturer_note: string | null;
+  validated_by?: string | null;
+  validated_by_name?: string | null;
   validated_at: string | null;
   submitted_at: string;
   updated_at: string;

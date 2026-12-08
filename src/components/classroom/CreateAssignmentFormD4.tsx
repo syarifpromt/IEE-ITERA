@@ -19,7 +19,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AnimatedScore, ShimmerBar } from "@/components/ui/motion-primitives";
-import { createAssignmentAction } from "@/app/dosen/actions";
+import {
+  createAssignmentAction,
+  createLecturerStorageUploadTokenAction,
+} from "@/app/dosen/actions";
 import { calculateTotalMaxScore } from "@/lib/ai/schema";
 import {
   slugifyPdfFileName,
@@ -208,12 +211,30 @@ export function CreateAssignmentFormD4({
 
     try {
       setSubmitPhase("Mengunggah File Soal...");
-      const { error: qErr } = await supabase.storage
-        .from("class-materials")
-        .upload(questionPath, questionFile, {
-          contentType: "application/pdf",
-          upsert: false,
-        });
+      const qTokenRes = await createLecturerStorageUploadTokenAction({
+        bucket: "class-materials",
+        class_id: cls.id,
+        storage_path: questionPath,
+      });
+      const { error: qErr } =
+        qTokenRes.ok && qTokenRes.data?.token
+          ? await supabase.storage
+              .from("class-materials")
+              .uploadToSignedUrl(
+                questionPath,
+                qTokenRes.data.token,
+                questionFile,
+                {
+                  contentType: "application/pdf",
+                  upsert: false,
+                }
+              )
+          : await supabase.storage
+              .from("class-materials")
+              .upload(questionPath, questionFile, {
+                contentType: "application/pdf",
+                upsert: false,
+              });
 
       if (qErr) {
         throw new Error(`Gagal mengunggah File Soal: ${qErr.message}`);
@@ -221,12 +242,30 @@ export function CreateAssignmentFormD4({
       uploadedQuestion = true;
 
       setSubmitPhase("Mengunggah File Kunci Jawaban ke ruang privat...");
-      const { error: kErr } = await supabase.storage
-        .from("answer-keys")
-        .upload(answerKeyPath, answerKeyFile, {
-          contentType: "application/pdf",
-          upsert: false,
-        });
+      const kTokenRes = await createLecturerStorageUploadTokenAction({
+        bucket: "answer-keys",
+        class_id: cls.id,
+        storage_path: answerKeyPath,
+      });
+      const { error: kErr } =
+        kTokenRes.ok && kTokenRes.data?.token
+          ? await supabase.storage
+              .from("answer-keys")
+              .uploadToSignedUrl(
+                answerKeyPath,
+                kTokenRes.data.token,
+                answerKeyFile,
+                {
+                  contentType: "application/pdf",
+                  upsert: false,
+                }
+              )
+          : await supabase.storage
+              .from("answer-keys")
+              .upload(answerKeyPath, answerKeyFile, {
+                contentType: "application/pdf",
+                upsert: false,
+              });
 
       if (kErr) {
         throw new Error(`Gagal mengunggah File Kunci Jawaban: ${kErr.message}`);
@@ -288,11 +327,11 @@ export function CreateAssignmentFormD4({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       {/* Stitch D4: Top Executive Page Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DCE4EE] pb-5">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DCE4EE] pb-5 dark:border-[#1E293B]">
         <div className="flex flex-col gap-1.5">
           <Link
             href={`/dosen/kelas/${cls.id}`}
-            className="inline-flex items-center gap-1.5 self-start text-[13px] font-medium text-[#334155] transition-colors duration-state-change hover:text-[#0B5AA2]"
+            className="inline-flex items-center gap-1.5 self-start text-[13px] font-medium text-[#334155] transition-colors duration-state-change hover:text-[#0B5AA2] dark:text-[#CBD5E1] dark:hover:text-[#38BDF8]"
           >
             <ArrowLeft
               className="h-4 w-4"
@@ -304,10 +343,10 @@ export function CreateAssignmentFormD4({
             </span>
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-xl sm:text-[26px] font-bold tracking-tight text-[#111827]">
+            <h1 className="text-xl sm:text-[26px] font-bold tracking-tight text-[#111827] dark:text-[#F1F5F9]">
               Buat Tugas Baru &amp; Bobot Poin Soal
             </h1>
-            <span className="rounded-lg bg-[#EAF4FB] px-2.5 py-1 font-mono text-xs font-semibold text-[#0B5AA2]">
+            <span className="rounded-lg bg-[#EAF4FB] px-2.5 py-1 font-mono text-xs font-semibold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]">
               {cls.course_code} • Kelas {cls.class_parallel}
             </span>
           </div>
@@ -340,7 +379,7 @@ export function CreateAssignmentFormD4({
       {errorMessage && (
         <div
           role="alert"
-          className="animate-iee-shake flex items-start gap-2 rounded-md border border-[#C81E1E]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-xs leading-5 text-[#C81E1E]"
+          className="animate-iee-shake flex items-start gap-2 rounded-md border border-[#C81E1E]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-xs leading-5 text-[#C81E1E] dark:border-[#F87171]/35 dark:bg-[#2C1215] dark:text-[#FCA5A5]"
         >
           <AlertCircle
             className="mt-0.5 h-4 w-4 shrink-0"
@@ -356,17 +395,17 @@ export function CreateAssignmentFormD4({
         {/* LEFT COLUMN (7 cols): Card 01 & Card 02 */}
         <div className="lg:col-span-7 flex flex-col gap-6">
           {/* Card 01: Detail Tugas & Aturan Tenggat */}
-          <section className="flex flex-col gap-5 rounded-xl border border-[#DCE4EE] bg-white p-5 sm:p-6 shadow-sm">
-            <div className="flex items-center justify-between gap-3 border-b border-[#DCE4EE] pb-3.5">
+          <section className="flex flex-col gap-5 rounded-xl border border-[#DCE4EE] bg-white p-5 sm:p-6 shadow-sm dark:border-[#1E293B] dark:bg-[#111827]">
+            <div className="flex items-center justify-between gap-3 border-b border-[#DCE4EE] pb-3.5 dark:border-[#1E293B]">
               <div className="flex items-center gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FB] font-mono text-xs font-bold text-[#0B5AA2]">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FB] font-mono text-xs font-bold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]">
                   01
                 </span>
-                <h2 className="text-[16px] font-semibold text-[#111827]">
+                <h2 className="text-[16px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                   Detail Tugas &amp; Aturan Tenggat
                 </h2>
               </div>
-              <span className="text-xs font-medium text-[#606F86]">
+              <span className="text-xs font-medium text-[#606F86] dark:text-[#94A3B8]">
                 Wajib diisi
               </span>
             </div>
@@ -393,7 +432,7 @@ export function CreateAssignmentFormD4({
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   placeholder="Kerjakan seluruh langkah penyelesaian pada kertas folio atau ketikan rapi, lalu pindai menjadi 1 file dokumen (maks. 10 MB, 15 halaman)."
-                  className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#111827] placeholder:text-[#606F86]/75 hover:border-[#94A3B8] focus-visible:border-[#3288C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20"
+                  className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#111827] placeholder:text-[#606F86]/75 hover:border-[#94A3B8] focus-visible:border-[#3288C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] dark:hover:border-[#475569] dark:focus-visible:border-[#38BDF8]"
                 />
               </div>
 
@@ -411,12 +450,12 @@ export function CreateAssignmentFormD4({
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold text-[#111827]">
+                  <span className="text-xs font-semibold text-[#111827] dark:text-[#CBD5E1]">
                     Batas File Tugas
                   </span>
-                  <div className="flex min-h-11 items-center gap-2 rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] px-3.5 py-2 font-mono text-xs tabular-nums text-[#334155]">
+                  <div className="flex min-h-11 items-center gap-2 rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] px-3.5 py-2 font-mono text-xs tabular-nums text-[#334155] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1]">
                     <FileText
-                      className="h-4 w-4 shrink-0 text-[#0B5AA2]"
+                      className="h-4 w-4 shrink-0 text-[#0B5AA2] dark:text-[#38BDF8]"
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
@@ -426,7 +465,7 @@ export function CreateAssignmentFormD4({
               </div>
 
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-semibold text-[#111827]">
+                <span className="text-xs font-semibold text-[#111827] dark:text-[#CBD5E1]">
                   Kebijakan Pengumpulan Lewat Tenggat
                 </span>
                 <div
@@ -442,8 +481,8 @@ export function CreateAssignmentFormD4({
                     className={cn(
                       "flex cursor-pointer items-start gap-2.5 rounded-lg border p-3.5 text-left transition-colors",
                       allowLateSubmission
-                        ? "border-[#3288C8] bg-[#EAF4FB]/50"
-                        : "border-[#DCE4EE] bg-white hover:border-[#CBD5E1]"
+                        ? "border-[#3288C8] bg-[#EAF4FB]/50 dark:border-[#38BDF8] dark:bg-[#0F2942]"
+                        : "border-[#DCE4EE] bg-white hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#162032] dark:hover:border-[#475569]"
                     )}
                   >
                     <span
@@ -451,19 +490,19 @@ export function CreateAssignmentFormD4({
                       className={cn(
                         "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
                         allowLateSubmission
-                          ? "border-[#0B5AA2] bg-[#0B5AA2]"
-                          : "border-[#CBD5E1] bg-white"
+                          ? "border-[#0B5AA2] bg-[#0B5AA2] dark:border-[#38BDF8] dark:bg-[#38BDF8]"
+                          : "border-[#CBD5E1] bg-white dark:border-[#475569] dark:bg-[#0F172A]"
                       )}
                     >
                       {allowLateSubmission && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-white dark:bg-[#0B1120]" />
                       )}
                     </span>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[13px] font-semibold text-[#111827]">
+                      <span className="text-[13px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                         Terima + Label Terlambat
                       </span>
-                      <span className="text-xs text-[#334155]">
+                      <span className="text-xs text-[#334155] dark:text-[#94A3B8]">
                         Unggahan tetap masuk dengan penanda kuning.
                       </span>
                     </div>
@@ -477,8 +516,8 @@ export function CreateAssignmentFormD4({
                     className={cn(
                       "flex cursor-pointer items-start gap-2.5 rounded-lg border p-3.5 text-left transition-colors",
                       !allowLateSubmission
-                        ? "border-[#3288C8] bg-[#EAF4FB]/50"
-                        : "border-[#DCE4EE] bg-white hover:border-[#CBD5E1]"
+                        ? "border-[#3288C8] bg-[#EAF4FB]/50 dark:border-[#38BDF8] dark:bg-[#0F2942]"
+                        : "border-[#DCE4EE] bg-white hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#162032] dark:hover:border-[#475569]"
                     )}
                   >
                     <span
@@ -486,19 +525,19 @@ export function CreateAssignmentFormD4({
                       className={cn(
                         "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
                         !allowLateSubmission
-                          ? "border-[#0B5AA2] bg-[#0B5AA2]"
-                          : "border-[#CBD5E1] bg-white"
+                          ? "border-[#0B5AA2] bg-[#0B5AA2] dark:border-[#38BDF8] dark:bg-[#38BDF8]"
+                          : "border-[#CBD5E1] bg-white dark:border-[#475569] dark:bg-[#0F172A]"
                       )}
                     >
                       {!allowLateSubmission && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-white dark:bg-[#0B1120]" />
                       )}
                     </span>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[13px] font-semibold text-[#111827]">
+                      <span className="text-[13px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                         Kunci Upload Otomatis
                       </span>
-                      <span className="text-xs text-[#334155]">
+                      <span className="text-xs text-[#334155] dark:text-[#94A3B8]">
                         Tolak unggahan saat tenggat berakhir.
                       </span>
                     </div>
@@ -509,17 +548,17 @@ export function CreateAssignmentFormD4({
           </section>
 
           {/* Card 02: Dynamic Question Weight Builder */}
-          <section className="flex flex-col gap-4 rounded-xl border border-[#DCE4EE] bg-white p-5 sm:p-6 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DCE4EE] pb-3.5">
+          <section className="flex flex-col gap-4 rounded-xl border border-[#DCE4EE] bg-white p-5 sm:p-6 shadow-sm dark:border-[#1E293B] dark:bg-[#111827]">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DCE4EE] pb-3.5 dark:border-[#1E293B]">
               <div className="flex items-center gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FB] font-mono text-xs font-bold text-[#0B5AA2]">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FB] font-mono text-xs font-bold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]">
                   02
                 </span>
                 <div className="flex flex-col gap-0.5">
-                  <h2 className="text-[16px] font-semibold text-[#111827]">
+                  <h2 className="text-[16px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                     Bobot Poin per Nomor Soal (Acuan AI)
                   </h2>
-                  <p className="text-xs text-[#606F86]">
+                  <p className="text-xs text-[#606F86] dark:text-[#94A3B8]">
                     Digunakan 9Router AI untuk membagi skor dan alasan per nomor
                     soal.
                   </p>
@@ -536,8 +575,8 @@ export function CreateAssignmentFormD4({
               </Button>
             </div>
 
-            <div className="overflow-hidden rounded-lg border border-[#DCE4EE] divide-y divide-[#DCE4EE]">
-              <div className="hidden sm:grid sm:grid-cols-12 sm:gap-3 items-center bg-[#EEF2F7]/60 px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#606F86]">
+            <div className="overflow-hidden rounded-lg border border-[#DCE4EE] divide-y divide-[#DCE4EE] dark:border-[#1E293B] dark:divide-[#1E293B]">
+              <div className="hidden sm:grid sm:grid-cols-12 sm:gap-3 items-center bg-[#EEF2F7]/60 px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#606F86] dark:bg-[#0F172A] dark:text-[#94A3B8]">
                 <div className="col-span-2">No. Soal</div>
                 <div className="col-span-6">Topik / Indikator Penilaian</div>
                 <div className="col-span-3 text-right">Poin Maks</div>
@@ -547,7 +586,7 @@ export function CreateAssignmentFormD4({
               {weights.map((row) => (
                 <div
                   key={row.uid}
-                  className="animate-iee-fade-up grid grid-cols-12 items-center gap-2.5 bg-white px-3.5 py-2.5 transition-colors hover:bg-[#F8FAFC]/70"
+                  className="animate-iee-fade-up grid grid-cols-12 items-center gap-2.5 bg-white px-3.5 py-2.5 transition-colors hover:bg-[#F8FAFC]/70 dark:bg-[#111827] dark:hover:bg-[#162032]/75"
                 >
                   <div className="col-span-4 sm:col-span-2">
                     <Input
@@ -559,7 +598,7 @@ export function CreateAssignmentFormD4({
                         updateWeightRow(row.uid, "number", e.target.value)
                       }
                       placeholder="1"
-                      className="min-h-9 bg-[#F4F7FA] px-2.5 font-mono focus-visible:bg-white"
+                      className="min-h-9 bg-[#F4F7FA] px-2.5 font-mono focus-visible:bg-white dark:bg-[#0F172A] dark:focus-visible:bg-[#162032]"
                     />
                   </div>
 
@@ -572,7 +611,7 @@ export function CreateAssignmentFormD4({
                         updateWeightRow(row.uid, "topic", e.target.value)
                       }
                       placeholder="Contoh: Tabel Iterasi Simpleks"
-                      className="min-h-9 bg-[#F4F7FA] focus-visible:bg-white"
+                      className="min-h-9 bg-[#F4F7FA] focus-visible:bg-white dark:bg-[#0F172A] dark:focus-visible:bg-[#162032]"
                     />
                   </div>
 
@@ -589,7 +628,7 @@ export function CreateAssignmentFormD4({
                       onChange={(e) =>
                         updateWeightRow(row.uid, "max_points", e.target.value)
                       }
-                      className="min-h-9 bg-[#F4F7FA] px-2.5 text-right font-mono tabular-nums focus-visible:bg-white"
+                      className="min-h-9 bg-[#F4F7FA] px-2.5 text-right font-mono tabular-nums focus-visible:bg-white dark:bg-[#0F172A] dark:focus-visible:bg-[#162032]"
                     />
                   </div>
 
@@ -601,7 +640,7 @@ export function CreateAssignmentFormD4({
                       disabled={weights.length <= 1}
                       onClick={() => removeWeightRow(row.uid)}
                       aria-label={`Hapus soal ${row.number}`}
-                      className="text-[#606F86] hover:bg-[#FEF2F2] hover:text-[#C81E1E]"
+                      className="text-[#606F86] hover:bg-[#FEF2F2] hover:text-[#C81E1E] dark:text-[#94A3B8] dark:hover:bg-[#2C1215] dark:hover:text-[#F87171]"
                     >
                       <Trash2 aria-hidden="true" />
                     </Button>
@@ -610,18 +649,18 @@ export function CreateAssignmentFormD4({
               ))}
             </div>
 
-            <div className="flex items-center justify-between gap-4 rounded-lg border border-[#3288C8]/30 bg-[#EAF4FB]/40 px-4 py-3">
+            <div className="flex items-center justify-between gap-4 rounded-lg border border-[#3288C8]/30 bg-[#EAF4FB]/40 px-4 py-3 dark:border-[#38BDF8]/35 dark:bg-[#0F2942]/75">
               <div className="flex items-center gap-2">
                 <CheckCircle2
-                  className="h-[18px] w-[18px] text-[#065F46]"
+                  className="h-[18px] w-[18px] text-[#065F46] dark:text-[#34D399]"
                   strokeWidth={2}
                   aria-hidden="true"
                 />
-                <span className="text-[13px] font-semibold text-[#111827]">
+                <span className="text-[13px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                   Total Skor Maksimal
                 </span>
               </div>
-              <span className="font-mono text-[22px] font-bold tabular-nums text-[#0B5AA2]">
+              <span className="font-mono text-[22px] font-bold tabular-nums text-[#0B5AA2] dark:text-[#38BDF8]">
                 <AnimatedScore value={liveTotalMaxScore} durationMs={260} />{" "}
                 Poin
               </span>
@@ -632,12 +671,12 @@ export function CreateAssignmentFormD4({
         {/* RIGHT COLUMN (5 cols): Card 03, Card 04, Card 05 */}
         <div className="lg:col-span-5 flex flex-col gap-6">
           {/* Card 03: Berkas File Soal & Kunci */}
-          <section className="flex flex-col gap-4 rounded-xl border border-[#DCE4EE] bg-white p-5 sm:p-6 shadow-sm">
-            <div className="flex items-center gap-3 border-b border-[#DCE4EE] pb-3.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FB] font-mono text-xs font-bold text-[#0B5AA2]">
+          <section className="flex flex-col gap-4 rounded-xl border border-[#DCE4EE] bg-white p-5 sm:p-6 shadow-sm dark:border-[#1E293B] dark:bg-[#111827]">
+            <div className="flex items-center gap-3 border-b border-[#DCE4EE] pb-3.5 dark:border-[#1E293B]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FB] font-mono text-xs font-bold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]">
                 03
               </span>
-              <h2 className="text-[16px] font-semibold text-[#111827]">
+              <h2 className="text-[16px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                 Berkas File Soal &amp; Kunci
               </h2>
             </div>
@@ -649,7 +688,7 @@ export function CreateAssignmentFormD4({
                   File Soal (Tampil ke Mahasiswa)
                 </Label>
                 {questionCheck?.valid && (
-                  <span className="animate-iee-scale-in rounded-[6px] bg-[#ECFDF5] px-2 py-0.5 text-xs font-semibold text-[#065F46]">
+                  <span className="animate-iee-scale-in rounded-[6px] bg-[#ECFDF5] px-2 py-0.5 text-xs font-semibold text-[#065F46] dark:bg-[#0A2920] dark:text-[#34D399]">
                     Terunggah
                   </span>
                 )}
@@ -669,18 +708,18 @@ export function CreateAssignmentFormD4({
                 className={cn(
                   "group flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-dashed px-4 py-3.5 transition-all duration-150",
                   isDraggingQuestion
-                    ? "scale-[1.01] border-[#0B5AA2] bg-[#EAF4FB] shadow-[0_0_0_3px_rgba(50,136,200,0.16)]"
+                    ? "scale-[1.01] border-[#0B5AA2] bg-[#EAF4FB] shadow-[0_0_0_3px_rgba(50,136,200,0.16)] dark:border-[#38BDF8] dark:bg-[#0F2942]"
                     : questionCheck?.valid
-                      ? "border-[#3288C8] bg-[#F4F7FA]"
+                      ? "border-[#3288C8] bg-[#F4F7FA] dark:border-[#38BDF8] dark:bg-[#0F2942]/65"
                       : questionCheck && !questionCheck.valid
-                        ? "animate-iee-shake border-[#C81E1E] bg-[#FEF2F2]"
-                        : "border-[#CBD5E1] bg-[#F4F7FA] hover:border-[#3288C8] hover:bg-[#EAF4FB]/50"
+                        ? "animate-iee-shake border-[#C81E1E] bg-[#FEF2F2] dark:border-[#F87171] dark:bg-[#2C1215]"
+                        : "border-[#CBD5E1] bg-[#F4F7FA] hover:border-[#3288C8] hover:bg-[#EAF4FB]/50 dark:border-[#334155] dark:bg-[#0F172A] dark:hover:border-[#38BDF8] dark:hover:bg-[#0F2942]/60"
                 )}
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <div
                     className={cn(
-                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FB] text-[#0B5AA2] transition-transform duration-150",
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FB] text-[#0B5AA2] transition-transform duration-150 dark:bg-[#0F2942] dark:text-[#38BDF8]",
                       isDraggingQuestion
                         ? "-translate-y-0.5 scale-105"
                         : "group-hover:-translate-y-0.5"
@@ -697,17 +736,17 @@ export function CreateAssignmentFormD4({
                     )}
                   </div>
                   <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-[13px] font-semibold text-[#111827]">
+                    <span className="truncate text-[13px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                       {questionFile ? questionFile.name : "Pilih File Soal Tugas"}
                     </span>
-                    <span className="font-mono text-xs tabular-nums text-[#606F86]">
+                    <span className="font-mono text-xs tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                       {questionCheck?.valid
                         ? `${questionCheck.formattedSize} • ${questionCheck.pageCount} Halaman`
                         : "Maks. 10 MB • 15 Halaman"}
                     </span>
                   </div>
                 </div>
-                <span className="shrink-0 rounded-lg border border-[#DCE4EE] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0B5AA2] hover:bg-[#EEF2F7]">
+                <span className="shrink-0 rounded-lg border border-[#DCE4EE] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0B5AA2] hover:bg-[#EEF2F7] dark:border-[#334155] dark:bg-[#162032] dark:text-[#38BDF8] dark:hover:bg-[#1E293B]">
                   {questionFile ? "Ganti" : "Pilih"}
                 </span>
                 <input
@@ -720,7 +759,9 @@ export function CreateAssignmentFormD4({
                 />
               </label>
               {questionCheck && !questionCheck.valid && (
-                <p className="text-xs text-[#C81E1E]">{questionCheck.message}</p>
+                <p className="text-xs text-[#C81E1E] dark:text-[#FCA5A5]">
+                  {questionCheck.message}
+                </p>
               )}
             </div>
 
@@ -728,7 +769,7 @@ export function CreateAssignmentFormD4({
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
                 <Label htmlFor="pdf-kunci">File Kunci Jawaban</Label>
-                <span className="rounded-[6px] bg-[#FDF8E8] px-2 py-0.5 text-xs font-semibold text-[#7A5D13]">
+                <span className="rounded-[6px] bg-[#FDF8E8] px-2 py-0.5 text-xs font-semibold text-[#7A5D13] dark:bg-[#2A2210] dark:text-[#FBBF24]">
                   Privat • Dosen &amp; AI
                 </span>
               </div>
@@ -747,18 +788,18 @@ export function CreateAssignmentFormD4({
                 className={cn(
                   "group flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-dashed px-4 py-3.5 transition-all duration-150",
                   isDraggingAnswerKey
-                    ? "scale-[1.01] border-[#C9A236] bg-[#FDF8E8] shadow-[0_0_0_3px_rgba(201,162,54,0.18)]"
+                    ? "scale-[1.01] border-[#C9A236] bg-[#FDF8E8] shadow-[0_0_0_3px_rgba(201,162,54,0.18)] dark:border-[#FBBF24] dark:bg-[#2A2210]"
                     : answerKeyCheck?.valid
-                      ? "border-[#C9A236] bg-[#FDF8E8]/45"
+                      ? "border-[#C9A236] bg-[#FDF8E8]/45 dark:border-[#FBBF24]/60 dark:bg-[#2A2210]/70"
                       : answerKeyCheck && !answerKeyCheck.valid
-                        ? "animate-iee-shake border-[#C81E1E] bg-[#FEF2F2]"
-                        : "border-[#C9A236]/70 bg-[#FDF8E8]/35 hover:bg-[#FDF8E8]/70"
+                        ? "animate-iee-shake border-[#C81E1E] bg-[#FEF2F2] dark:border-[#F87171] dark:bg-[#2C1215]"
+                        : "border-[#C9A236]/70 bg-[#FDF8E8]/35 hover:bg-[#FDF8E8]/70 dark:border-[#FBBF24]/45 dark:bg-[#2A2210]/45 dark:hover:bg-[#2A2210]/75"
                 )}
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <div
                     className={cn(
-                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FDF8E8] text-[#7A5D13] transition-transform duration-150",
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FDF8E8] text-[#7A5D13] transition-transform duration-150 dark:bg-[#2A2210] dark:text-[#FBBF24]",
                       isDraggingAnswerKey
                         ? "-translate-y-0.5 scale-105"
                         : "group-hover:-translate-y-0.5"
@@ -774,19 +815,19 @@ export function CreateAssignmentFormD4({
                     />
                   </div>
                   <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-[13px] font-semibold text-[#111827]">
+                    <span className="truncate text-[13px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                       {answerKeyFile
                         ? answerKeyFile.name
                         : "Pilih File Kunci Jawaban"}
                     </span>
-                    <span className="font-mono text-xs tabular-nums text-[#7A5D13]">
+                    <span className="font-mono text-xs tabular-nums text-[#7A5D13] dark:text-[#FBBF24]">
                       {answerKeyCheck?.valid
                         ? `${answerKeyCheck.formattedSize} • ${answerKeyCheck.pageCount} Halaman`
                         : "Ruang privat (Maks. 10 MB / 15 Hal)"}
                     </span>
                   </div>
                 </div>
-                <span className="shrink-0 rounded-lg border border-[#C9A236]/40 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#7A5D13] hover:bg-[#FDF8E8]">
+                <span className="shrink-0 rounded-lg border border-[#C9A236]/40 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#7A5D13] hover:bg-[#FDF8E8] dark:border-[#FBBF24]/40 dark:bg-[#162032] dark:text-[#FBBF24] dark:hover:bg-[#2A2210]">
                   {answerKeyFile ? "Ganti" : "Pilih"}
                 </span>
                 <input
@@ -799,23 +840,25 @@ export function CreateAssignmentFormD4({
                 />
               </label>
               {answerKeyCheck && !answerKeyCheck.valid && (
-                <p className="text-xs text-[#C81E1E]">{answerKeyCheck.message}</p>
+                <p className="text-xs text-[#C81E1E] dark:text-[#FCA5A5]">
+                  {answerKeyCheck.message}
+                </p>
               )}
             </div>
           </section>
 
           {/* Card 04: Evaluasi AI (9Router) */}
-          <section className="flex flex-col gap-4 rounded-xl border border-[#DCE4EE] bg-white p-5 sm:p-6 shadow-sm">
-            <div className="flex items-center justify-between gap-2 border-b border-[#DCE4EE] pb-3.5">
+          <section className="flex flex-col gap-4 rounded-xl border border-[#DCE4EE] bg-white p-5 sm:p-6 shadow-sm dark:border-[#1E293B] dark:bg-[#111827]">
+            <div className="flex items-center justify-between gap-2 border-b border-[#DCE4EE] pb-3.5 dark:border-[#1E293B]">
               <div className="flex items-center gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FB] font-mono text-xs font-bold text-[#0B5AA2]">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FB] font-mono text-xs font-bold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]">
                   04
                 </span>
-                <h2 className="text-[16px] font-semibold text-[#111827]">
+                <h2 className="text-[16px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                   Evaluasi AI (9Router)
                 </h2>
               </div>
-              <span className="rounded-[6px] bg-[#EAF4FB] px-2 py-0.5 font-mono text-xs font-semibold text-[#0B5AA2]">
+              <span className="rounded-[6px] bg-[#EAF4FB] px-2 py-0.5 font-mono text-xs font-semibold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]">
                 Auto-Fallback
               </span>
             </div>
@@ -829,12 +872,12 @@ export function CreateAssignmentFormD4({
                 className={cn(
                   "flex cursor-pointer flex-col gap-1 rounded-lg border p-3.5 text-left transition-colors",
                   preferredProvider === "gemini"
-                    ? "border-[#3288C8] bg-[#EAF4FB]/50"
-                    : "border-[#DCE4EE] bg-white hover:border-[#CBD5E1]"
+                    ? "border-[#3288C8] bg-[#EAF4FB]/50 dark:border-[#38BDF8] dark:bg-[#0F2942]"
+                    : "border-[#DCE4EE] bg-white hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#162032] dark:hover:border-[#475569]"
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-bold text-[#111827]">
+                  <span className="text-[13px] font-bold text-[#111827] dark:text-[#F1F5F9]">
                     Gemini Vision
                   </span>
                   <span
@@ -842,16 +885,16 @@ export function CreateAssignmentFormD4({
                     className={cn(
                       "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
                       preferredProvider === "gemini"
-                        ? "border-[#0B5AA2] bg-[#0B5AA2]"
-                        : "border-[#CBD5E1] bg-white"
+                        ? "border-[#0B5AA2] bg-[#0B5AA2] dark:border-[#38BDF8] dark:bg-[#38BDF8]"
+                        : "border-[#CBD5E1] bg-white dark:border-[#475569] dark:bg-[#0F172A]"
                     )}
                   >
                     {preferredProvider === "gemini" && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-white dark:bg-[#0B1120]" />
                     )}
                   </span>
                 </div>
-                <span className="text-xs text-[#334155]">
+                <span className="text-xs text-[#334155] dark:text-[#94A3B8]">
                   Akurat membaca tabel tulisan tangan.
                 </span>
               </button>
@@ -864,12 +907,12 @@ export function CreateAssignmentFormD4({
                 className={cn(
                   "flex cursor-pointer flex-col gap-1 rounded-lg border p-3.5 text-left transition-colors",
                   preferredProvider === "openai"
-                    ? "border-[#3288C8] bg-[#EAF4FB]/50"
-                    : "border-[#DCE4EE] bg-white hover:border-[#CBD5E1]"
+                    ? "border-[#3288C8] bg-[#EAF4FB]/50 dark:border-[#38BDF8] dark:bg-[#0F2942]"
+                    : "border-[#DCE4EE] bg-white hover:border-[#CBD5E1] dark:border-[#334155] dark:bg-[#162032] dark:hover:border-[#475569]"
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-bold text-[#111827]">
+                  <span className="text-[13px] font-bold text-[#111827] dark:text-[#F1F5F9]">
                     GPT Vision
                   </span>
                   <span
@@ -877,16 +920,16 @@ export function CreateAssignmentFormD4({
                     className={cn(
                       "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
                       preferredProvider === "openai"
-                        ? "border-[#0B5AA2] bg-[#0B5AA2]"
-                        : "border-[#CBD5E1] bg-white"
+                        ? "border-[#0B5AA2] bg-[#0B5AA2] dark:border-[#38BDF8] dark:bg-[#38BDF8]"
+                        : "border-[#CBD5E1] bg-white dark:border-[#475569] dark:bg-[#0F172A]"
                     )}
                   >
                     {preferredProvider === "openai" && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-white dark:bg-[#0B1120]" />
                     )}
                   </span>
                 </div>
-                <span className="text-xs text-[#334155]">
+                <span className="text-xs text-[#334155] dark:text-[#94A3B8]">
                   Penalaran matematis mendalam.
                 </span>
               </button>
@@ -902,36 +945,36 @@ export function CreateAssignmentFormD4({
                 value={aiGradingPrompt}
                 onChange={(e) => setAiGradingPrompt(e.target.value)}
                 placeholder="Contoh: Berikan poin parsial 50% jika formulasi variabel keputusan benar."
-                className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm leading-relaxed text-[#111827] placeholder:text-[#606F86]/75 hover:border-[#94A3B8] focus-visible:border-[#3288C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20"
+                className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm leading-relaxed text-[#111827] placeholder:text-[#606F86]/75 hover:border-[#94A3B8] focus-visible:border-[#3288C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] dark:hover:border-[#475569] dark:focus-visible:border-[#38BDF8]"
               />
             </div>
           </section>
 
           {/* Stitch D4 Card 05: Ringkasan Publikasi & Aksi */}
-          <section className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-[#DCE4EE] bg-[#EEF2F7]/60 px-6 py-3.5">
-              <span className="text-[15px] font-semibold text-[#111827]">
+          <section className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white shadow-sm dark:border-[#1E293B] dark:bg-[#111827]">
+            <div className="flex items-center justify-between border-b border-[#DCE4EE] bg-[#EEF2F7]/60 px-6 py-3.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+              <span className="text-[15px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                 Ringkasan Publikasi
               </span>
-              <span className="font-mono text-xs text-[#606F86]">
+              <span className="font-mono text-xs text-[#606F86] dark:text-[#94A3B8]">
                 Kelas {cls.class_parallel}
               </span>
             </div>
             <div className="flex flex-col gap-4 p-6">
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-xs text-[#606F86]">
+                  <span className="text-xs text-[#606F86] dark:text-[#94A3B8]">
                     Target Mahasiswa
                   </span>
-                  <span className="font-mono text-sm font-semibold tabular-nums text-[#111827]">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[#111827] dark:text-[#F1F5F9]">
                     {studentCount} Peserta
                   </span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-xs text-[#606F86]">
+                  <span className="text-xs text-[#606F86] dark:text-[#94A3B8]">
                     Komponen Rubrik
                   </span>
-                  <span className="font-mono text-sm font-semibold tabular-nums text-[#111827]">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[#111827] dark:text-[#F1F5F9]">
                     {weights.length} Soal •{" "}
                     <AnimatedScore value={liveTotalMaxScore} durationMs={260} />{" "}
                     Poin
@@ -941,7 +984,7 @@ export function CreateAssignmentFormD4({
 
               {submitPhase && <ShimmerBar />}
 
-              <div className="flex items-center justify-end gap-3 border-t border-[#DCE4EE] pt-3">
+              <div className="flex items-center justify-end gap-3 border-t border-[#DCE4EE] pt-3 dark:border-[#1E293B]">
                 <Button asChild variant="outline" className="min-h-11 px-5">
                   <Link href={`/dosen/kelas/${cls.id}`}>Batal</Link>
                 </Button>

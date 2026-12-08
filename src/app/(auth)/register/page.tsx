@@ -40,7 +40,7 @@ export default function RegisterPage({ searchParams }: RegisterPageProps) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6 text-xs text-slate-500">
+        <div className="min-h-screen bg-background flex items-center justify-center p-6 text-xs text-on-surface-muted">
           Memuat formulir pendaftaran IEE ITERA...
         </div>
       }

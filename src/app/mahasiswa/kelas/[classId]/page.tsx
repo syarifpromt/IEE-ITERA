@@ -8,10 +8,10 @@ import {
 } from "@/components/classroom/ClassroomTabsViewD3";
 import { AppShell } from "@/components/layout/AppShell";
 import { requireAuthenticatedProfile } from "@/lib/auth/session";
+import { loadClassroomDetailRosterAndTeam } from "@/lib/classroom/team-teaching-loader";
 import type {
   ClassRow,
   CourseMaterialRow,
-  ProfileRow,
   StudentSafeAssignmentRow,
   StudentSafeSubmissionRow,
 } from "@/types/database";
@@ -28,9 +28,9 @@ async function MahasiswaClassContent({ params }: MahasiswaClassPageProps) {
   const { classId } = await params;
   const { supabase, userId, profile, requestTimestampMs } =
     await requireAuthenticatedProfile({
-    expectedRole: "mahasiswa",
-    nextPath: `/mahasiswa/kelas/${classId}`,
-  });
+      expectedRole: "mahasiswa",
+      nextPath: `/mahasiswa/kelas/${classId}`,
+    });
 
   // Verify student enrollment
   const { data: membership } = await supabase
@@ -44,29 +44,21 @@ async function MahasiswaClassContent({ params }: MahasiswaClassPageProps) {
     redirect("/mahasiswa");
   }
 
-  const { data: cls } = await supabase
-    .from("classes")
-    .select("*")
-    .eq("id", classId)
-    .maybeSingle<ClassRow>();
-
-  if (!cls) {
-    notFound();
-  }
-
-  // STRICT SECURITY: Mahasiswa ONLY reads safe views (never touches answer_key_pdf_path or unvalidated ai_breakdown)
+  // STRICT SECURITY: Mahasiswa ONLY reads safe views for assignments & submissions,
+  // and studentRoster is strictly scrubbed of fellow students' emails on the server.
   const [
-    lecturerRes,
+    rosterBundle,
     materialsRes,
     safeAssignmentsRes,
     safeSubmissionsRes,
     enrolledMembersRes,
   ] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("full_name")
-      .eq("id", cls.lecturer_id)
-      .maybeSingle<Pick<ProfileRow, "full_name">>(),
+    loadClassroomDetailRosterAndTeam({
+      supabase,
+      classId,
+      viewerId: userId,
+      viewerRole: "mahasiswa",
+    }),
     supabase
       .from("course_materials")
       .select("*")
@@ -85,6 +77,11 @@ async function MahasiswaClassContent({ params }: MahasiswaClassPageProps) {
       .eq("student_id", userId),
   ]);
 
+  const cls = rosterBundle.cls;
+  if (!cls) {
+    notFound();
+  }
+
   const enrolledClassIds = (enrolledMembersRes.data ?? []).map(
     (m) => (m as { class_id: string }).class_id
   );
@@ -102,6 +99,7 @@ async function MahasiswaClassContent({ params }: MahasiswaClassPageProps) {
       "id" | "course_code" | "course_name" | "class_parallel"
     >[];
   }
+
   const sidebarClasses = enrolledClasses.map((item) => ({
     id: item.id,
     course_code: item.course_code,
@@ -128,6 +126,8 @@ async function MahasiswaClassContent({ params }: MahasiswaClassPageProps) {
       return {
         ...mat,
         signedUrl: signed?.signedUrl ?? null,
+        uploadedByName:
+          rosterBundle.lecturerNameById.get(mat.uploaded_by) ?? null,
       };
     })
   );
@@ -167,12 +167,16 @@ async function MahasiswaClassContent({ params }: MahasiswaClassPageProps) {
       <ClassroomTabsViewD3
         role="mahasiswa"
         cls={cls}
-        lecturerName={lecturerRes.data?.full_name ?? "Dosen Pengampu"}
-        studentCount={0}
+        lecturerName={rosterBundle.teachingTeamSummary}
+        studentCount={rosterBundle.studentRoster.length}
         initialMaterials={materialsWithUrl}
         studentAssignments={studentAssignments}
         switcherClasses={switcherClasses}
         serverNowMs={requestTimestampMs}
+        currentUserId={userId}
+        initialTeachingLecturers={rosterBundle.teachingLecturers}
+        initialStudentRoster={rosterBundle.studentRoster}
+        canManageDestructiveActions={false}
       />
     </AppShell>
   );

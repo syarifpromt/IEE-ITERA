@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { IeeIteraLogo } from "@/components/brand/IeeIteraLogo";
 import { ResponsivePdfViewer } from "@/components/pdf/ResponsivePdfViewer";
+import { DayNightThemeSwitch } from "@/components/theme/DayNightThemeSwitch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,9 +55,9 @@ const DEFAULT_VISIBLE_ROWS = 10;
 function getCategoryPillClass(category: string): string {
   const normalized = category.trim().toLowerCase();
   if (normalized === "pengumuman") {
-    return "bg-[#EAF4FB] text-[#0B5AA2]";
+    return "bg-[#EAF4FB] text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]";
   }
-  return "bg-[#FDF8E8] text-[#7A5D13]";
+  return "bg-[#FDF8E8] text-[#7A5D13] dark:bg-[#2A2210] dark:text-[#FBBF24]";
 }
 
 function getCategoryBadgeVariant(category: string): "default" | "gold" {
@@ -153,12 +154,12 @@ export function AcademicPublicPortal({
     !hasActiveScheduleFilter && filteredSchedules.length > DEFAULT_VISIBLE_ROWS;
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#F4F7FA] text-[#111827] flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#F4F7FA] text-[#111827] flex flex-col dark:bg-[#0B1120] dark:text-[#F1F5F9]">
       {/* ====================================================================
        * STITCH D1 / M1: CRISP INSTITUTIONAL TOP NAVBAR
        * ==================================================================== */}
-      <header className="sticky top-0 z-30 border-b border-[#DCE4EE] bg-white/95 backdrop-blur-sm shadow-sm">
-        <div className="mx-auto flex h-16 md:h-[68px] max-w-[1280px] items-center justify-between gap-4 px-4 md:px-8">
+      <header className="sticky top-0 z-30 border-b border-[#DCE4EE] bg-white/95 backdrop-blur-sm shadow-sm dark:border-[#1E293B] dark:bg-[#111827]/95">
+        <div className="mx-auto flex h-16 md:h-[68px] max-w-[1280px] items-center justify-between gap-3 sm:gap-4 px-4 md:px-8">
           {/* Desktop Stitch D1 Brand Lockup (Logo + Hairline Divider + Full Name) */}
           <Link
             href="/"
@@ -170,17 +171,17 @@ export function AcademicPublicPortal({
               width={40}
               height={40}
               loading="eager"
-              className="h-10 w-10 object-contain shrink-0"
+              className="h-10 w-10 rounded-[8px] object-contain shrink-0 dark:bg-white/95 dark:p-1"
             />
             <span
-              className="h-7 w-px bg-[#DCE4EE] shrink-0"
+              className="h-7 w-px bg-[#DCE4EE] shrink-0 dark:bg-[#1E293B]"
               aria-hidden="true"
             />
             <div className="flex flex-col">
-              <span className="text-[16px] font-bold tracking-tight leading-none text-[#111827] whitespace-nowrap">
+              <span className="text-[16px] font-bold tracking-tight leading-none text-[#111827] whitespace-nowrap dark:text-[#F1F5F9]">
                 Industrial Engineering E-Learning
               </span>
-              <span className="mt-1 text-[12px] font-medium text-[#606F86] whitespace-nowrap">
+              <span className="mt-1 text-[12px] font-medium text-[#606F86] whitespace-nowrap dark:text-[#94A3B8]">
                 Teknik Industri Institut Teknologi Sumatera
               </span>
             </div>
@@ -197,12 +198,14 @@ export function AcademicPublicPortal({
             />
           </div>
 
-          {/* Unified Institutional Login Button (Mobile & Desktop) */}
-          <div className="flex items-center shrink-0">
+          {/* Theme Capsule Switch + Unified Institutional Login Button */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <DayNightThemeSwitch size="sm" className="md:hidden" />
+            <DayNightThemeSwitch size="md" className="hidden md:inline-flex" />
             <Link
               href="/login"
               aria-label="Masuk ke IEE ITERA"
-              className="group inline-flex min-h-[42px] items-center justify-center gap-2 md:gap-2.5 rounded-lg bg-[#0B5AA2] px-3.5 sm:px-4 md:px-5 text-[13px] md:text-[13.5px] font-semibold tracking-[0.01em] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)] transition-all duration-150 hover:bg-[#084782] hover:shadow-[0_4px_12px_rgba(11,90,162,0.24)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8] focus-visible:ring-offset-2 whitespace-nowrap"
+              className="group inline-flex min-h-[42px] items-center justify-center gap-2 md:gap-2.5 rounded-lg bg-[#0B5AA2] px-3.5 sm:px-4 md:px-5 text-[13px] md:text-[13.5px] font-semibold tracking-[0.01em] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)] transition-all duration-150 hover:bg-[#084782] hover:shadow-[0_4px_12px_rgba(11,90,162,0.24)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8] focus-visible:ring-offset-2 whitespace-nowrap dark:bg-[#1D6FBF] dark:hover:bg-[#2581D8] dark:focus-visible:ring-offset-[#111827]"
             >
               <LogIn
                 className="h-[16px] w-[16px] md:h-[17px] md:w-[17px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
@@ -220,12 +223,37 @@ export function AcademicPublicPortal({
        * ==================================================================== */}
       <section
         id="top"
-        className="relative hidden md:block overflow-hidden border-b border-[#084782] bg-[#0B5AA2] text-white"
+        className="relative hidden md:block overflow-hidden border-b border-[#084782] bg-[#0B5AA2] text-white dark:border-[#1E3A5F] dark:bg-[#0A2547]"
       >
-        {/* Subtle 32px Architectural Blueprint Grid (SVG Vector) */}
+        {/* Right-Side ITERA Campus Panorama — Shifted Right (-right-[8%]) & 73% Y so Gerbang Utama ITERA is Clearly Framed */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 -right-[7%] lg:-right-[8%] w-[58%] lg:w-[60%] overflow-hidden [-webkit-mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.06)_6%,rgba(0,0,0,0.22)_14%,rgba(0,0,0,0.48)_23%,rgba(0,0,0,0.74)_33%,rgba(0,0,0,0.90)_44%,rgba(0,0,0,0.98)_55%,#000_66%)] [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.06)_6%,rgba(0,0,0,0.22)_14%,rgba(0,0,0,0.48)_23%,rgba(0,0,0,0.74)_33%,rgba(0,0,0,0.90)_44%,rgba(0,0,0,0.98)_55%,#000_66%)]"
+        >
+          <Image
+            src="/hero-kampus-itera.jpg"
+            alt=""
+            fill
+            preload
+            sizes="(min-width: 1024px) 60vw, (min-width: 768px) 58vw, 1px"
+            className="animate-iee-hero-photo object-cover object-[50%_73%] brightness-[1.01] contrast-[1.05] saturate-[1.04] dark:brightness-[0.76] dark:contrast-[1.08] dark:saturate-[0.88]"
+          />
+          {/* Horizontal Theme Harmonization Glaze (Cobalt in Light Mode, Twilight Slate-Navy in Dark Mode) */}
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(11,90,162,0.52)_0%,rgba(11,90,162,0.16)_28%,rgba(11,90,162,0.08)_62%,rgba(11,90,162,0.05)_100%)] dark:bg-[linear-gradient(90deg,rgba(10,37,71,0.68)_0%,rgba(13,50,94,0.30)_30%,rgba(10,37,71,0.18)_65%,rgba(9,30,58,0.14)_100%)]" />
+          {/* Top & Bottom Architectural Vignette Feather */}
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,90,162,0.22)_0%,rgba(11,90,162,0.03)_26%,rgba(11,90,162,0)_72%,rgba(8,71,130,0.26)_100%)] dark:bg-[linear-gradient(180deg,rgba(10,37,71,0.38)_0%,rgba(10,37,71,0.06)_28%,rgba(9,30,58,0)_70%,rgba(9,30,58,0.42)_100%)]" />
+        </div>
+
+        {/* Solid Theme Blue Cushion Behind Left Typography (Leaves right 54% open so Gerbang Utama ITERA stands out clearly) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-[52%] lg:w-[46%] bg-[linear-gradient(90deg,#0B5AA2_0%,#0B5AA2_60%,rgba(11,90,162,0.72)_80%,rgba(11,90,162,0)_100%)] dark:bg-[linear-gradient(90deg,#0A2547_0%,#0A2547_60%,rgba(10,37,71,0.76)_80%,rgba(10,37,71,0)_100%)]"
+        />
+
+        {/* Subtle 32px Architectural Blueprint Grid — Fades Out Before Campus Photo */}
         <svg
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full text-white opacity-[0.06]"
+          className="pointer-events-none absolute inset-0 h-full w-full text-white opacity-[0.06] [-webkit-mask-image:linear-gradient(to_right,#000_0%,#000_30%,rgba(0,0,0,0.42)_44%,transparent_58%)] [mask-image:linear-gradient(to_right,#000_0%,#000_30%,rgba(0,0,0,0.42)_44%,transparent_58%)]"
         >
           <defs>
             <pattern
@@ -321,10 +349,25 @@ export function AcademicPublicPortal({
         {/* ================================================================
          * STITCH M1 (Mobile < 768px): COMPACT COBALT STRIP + 2-WAY TOGGLE
          * ================================================================ */}
-        <div className="relative overflow-hidden rounded-xl bg-[#0B5AA2] px-4 py-3 text-white flex items-center justify-between gap-3 md:hidden">
+        <div className="relative overflow-hidden rounded-xl bg-[#0B5AA2] px-4 py-3 text-white flex items-center justify-between gap-3 md:hidden dark:bg-[#0A2547] dark:ring-1 dark:ring-[#1E3A5F]">
+          {/* Subtle Right-Side ITERA Campus Accent on Mobile Strip (Shifted right so Gerbang Utama is framed) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 -right-[8%] w-[62%] overflow-hidden [-webkit-mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.12)_15%,rgba(0,0,0,0.46)_36%,rgba(0,0,0,0.80)_60%,#000_85%)] [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.12)_15%,rgba(0,0,0,0.46)_36%,rgba(0,0,0,0.80)_60%,#000_85%)]"
+          >
+            <Image
+              src="/hero-kampus-itera.jpg"
+              alt=""
+              fill
+              sizes="(max-width: 767px) 62vw, 1px"
+              className="animate-iee-hero-photo object-cover object-[50%_73%] brightness-[1.0] contrast-[1.04] dark:brightness-[0.74] dark:contrast-[1.06] dark:saturate-[0.88]"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(11,90,162,0.62)_0%,rgba(11,90,162,0.28)_42%,rgba(11,90,162,0.18)_100%)] dark:bg-[linear-gradient(90deg,rgba(10,37,71,0.74)_0%,rgba(13,50,94,0.42)_42%,rgba(9,30,58,0.28)_100%)]" />
+          </div>
+
           <svg
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full text-white opacity-[0.06]"
+            className="pointer-events-none absolute inset-0 h-full w-full text-white opacity-[0.06] [-webkit-mask-image:linear-gradient(to_right,#000_0%,#000_34%,transparent_64%)] [mask-image:linear-gradient(to_right,#000_0%,#000_34%,transparent_64%)]"
           >
             <defs>
               <pattern
@@ -351,13 +394,13 @@ export function AcademicPublicPortal({
               Portal Akademik TI ITERA
             </span>
           </div>
-          <span className="relative z-10 shrink-0 rounded-[6px] border border-white/20 bg-[#084782] px-2.5 py-1 font-mono text-xs font-semibold text-white">
+          <span className="relative z-10 shrink-0 rounded-[6px] border border-white/25 bg-[#084782]/90 backdrop-blur-[2px] px-2.5 py-1 font-mono text-xs font-semibold text-white shadow-xs dark:bg-[#071D38]/90">
             {uniqueCourseCount} MK
           </span>
         </div>
 
         <div
-          className="grid grid-cols-2 rounded-lg border border-[#DCE4EE] bg-white p-1 md:hidden"
+          className="grid grid-cols-2 rounded-lg border border-[#DCE4EE] bg-white p-1 md:hidden dark:border-[#1E293B] dark:bg-[#111827]"
           role="tablist"
           aria-label="Pilih seksi portal publik"
         >
@@ -369,8 +412,8 @@ export function AcademicPublicPortal({
             className={cn(
               "min-h-[44px] cursor-pointer rounded-[6px] text-[13px] transition-colors",
               activeSection === "jadwal"
-                ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2]"
-                : "font-medium text-[#334155]"
+                ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]"
+                : "font-medium text-[#334155] dark:text-[#94A3B8]"
             )}
           >
             Jadwal Kuliah
@@ -383,8 +426,8 @@ export function AcademicPublicPortal({
             className={cn(
               "min-h-[44px] cursor-pointer rounded-[6px] text-[13px] transition-colors",
               activeSection === "berita"
-                ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2]"
-                : "font-medium text-[#334155]"
+                ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]"
+                : "font-medium text-[#334155] dark:text-[#94A3B8]"
             )}
           >
             Berita Acara File
@@ -404,10 +447,10 @@ export function AcademicPublicPortal({
         >
           {/* Desktop Section Title Row */}
           <div className="hidden md:flex flex-wrap items-baseline justify-between gap-4">
-            <h2 className="text-[22px] font-bold tracking-[-0.2px] text-[#111827]">
+            <h2 className="text-[22px] font-bold tracking-[-0.2px] text-[#111827] dark:text-[#F1F5F9]">
               Jadwal Mata Kuliah Aktif
             </h2>
-            <span className="text-xs font-semibold text-[#606F86]">
+            <span className="text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
               Semester Ganjil 2026/2027
             </span>
           </div>
@@ -418,7 +461,7 @@ export function AcademicPublicPortal({
               <Search
                 aria-hidden="true"
                 strokeWidth={1.75}
-                className="pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-[#606F86]"
+                className="pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-[#606F86] dark:text-[#94A3B8]"
               />
               <input
                 type="search"
@@ -426,7 +469,7 @@ export function AcademicPublicPortal({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari MK, kode, atau dosen..."
-                className="min-h-[44px] w-full rounded-lg border border-[#DCE4EE] bg-white pl-10 pr-4 py-2 text-[15px] text-[#111827] placeholder:text-[#606F86] focus:border-[#3288C8] focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20"
+                className="min-h-[44px] w-full rounded-lg border border-[#DCE4EE] bg-white pl-10 pr-4 py-2 text-[15px] text-[#111827] placeholder:text-[#606F86] focus:border-[#3288C8] focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20 dark:border-[#334155] dark:bg-[#111827] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] dark:focus:border-[#38BDF8]"
               />
             </div>
 
@@ -439,7 +482,7 @@ export function AcademicPublicPortal({
                 aria-label="Filter Semester Mobile"
                 value={selectedSemester}
                 onChange={(e) => setSelectedSemester(e.target.value)}
-                className="min-h-[44px] shrink-0 cursor-pointer rounded-lg border border-[#DCE4EE] bg-white px-3 text-[13px] font-medium text-[#111827] focus:border-[#3288C8] focus:outline-none"
+                className="min-h-[44px] shrink-0 cursor-pointer rounded-lg border border-[#DCE4EE] bg-white px-3 text-[13px] font-medium text-[#111827] focus:border-[#3288C8] focus:outline-none dark:border-[#334155] dark:bg-[#111827] dark:text-[#F1F5F9] dark:[color-scheme:dark]"
               >
                 <option value="all">Semua Sem</option>
                 {ACADEMIC_SEMESTERS.map((sem) => (
@@ -453,7 +496,7 @@ export function AcademicPublicPortal({
                 aria-label="Filter Hari Mobile"
                 value={selectedDay}
                 onChange={(e) => setSelectedDay(e.target.value)}
-                className="min-h-[44px] shrink-0 cursor-pointer rounded-lg border border-[#DCE4EE] bg-white px-3 text-[13px] font-medium text-[#111827] focus:border-[#3288C8] focus:outline-none"
+                className="min-h-[44px] shrink-0 cursor-pointer rounded-lg border border-[#DCE4EE] bg-white px-3 text-[13px] font-medium text-[#111827] focus:border-[#3288C8] focus:outline-none dark:border-[#334155] dark:bg-[#111827] dark:text-[#F1F5F9] dark:[color-scheme:dark]"
               >
                 <option value="all">Semua Hari</option>
                 {ACADEMIC_DAYS.map((day) => (
@@ -470,8 +513,8 @@ export function AcademicPublicPortal({
                 className={cn(
                   "min-h-[44px] shrink-0 cursor-pointer rounded-lg border px-3.5 text-[13px] font-medium transition-colors",
                   selectedClass === "all"
-                    ? "border-[#0B5AA2] bg-[#0B5AA2] font-semibold text-white"
-                    : "border-[#DCE4EE] bg-white text-[#334155]"
+                    ? "border-[#0B5AA2] bg-[#0B5AA2] font-semibold text-white dark:border-[#1D6FBF] dark:bg-[#1D6FBF]"
+                    : "border-[#DCE4EE] bg-white text-[#334155] dark:border-[#334155] dark:bg-[#111827] dark:text-[#CBD5E1]"
                 )}
               >
                 Semua
@@ -485,8 +528,8 @@ export function AcademicPublicPortal({
                   className={cn(
                     "min-h-[44px] shrink-0 cursor-pointer rounded-lg border px-3.5 font-mono text-[13px] font-medium transition-colors",
                     selectedClass === cls
-                      ? "border-[#0B5AA2] bg-[#0B5AA2] font-semibold text-white"
-                      : "border-[#DCE4EE] bg-white text-[#334155]"
+                      ? "border-[#0B5AA2] bg-[#0B5AA2] font-semibold text-white dark:border-[#1D6FBF] dark:bg-[#1D6FBF]"
+                      : "border-[#DCE4EE] bg-white text-[#334155] dark:border-[#334155] dark:bg-[#111827] dark:text-[#CBD5E1]"
                   )}
                 >
                   {cls}
@@ -496,15 +539,15 @@ export function AcademicPublicPortal({
           </div>
 
           {/* Unified Surface: Desktop Filter + 8-Col Table & Mobile List */}
-          <div className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white">
+          <div className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white dark:border-[#1E293B] dark:bg-[#111827]">
             {/* Desktop Stitch D1 2-Row Filter Toolbar */}
-            <div className="hidden md:flex flex-col gap-3 border-b border-[#DCE4EE] bg-white p-4">
+            <div className="hidden md:flex flex-col gap-3 border-b border-[#DCE4EE] bg-white p-4 dark:border-[#1E293B] dark:bg-[#111827]">
               <div className="grid grid-cols-12 items-center gap-3">
                 <div className="relative col-span-7 lg:col-span-5 flex items-center">
                   <Search
                     aria-hidden="true"
                     strokeWidth={1.75}
-                    className="pointer-events-none absolute left-3 h-[18px] w-[18px] text-[#606F86]"
+                    className="pointer-events-none absolute left-3 h-[18px] w-[18px] text-[#606F86] dark:text-[#94A3B8]"
                   />
                   <input
                     id="schedule-search"
@@ -513,7 +556,7 @@ export function AcademicPublicPortal({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari kode MK, mata kuliah, atau dosen..."
-                    className="min-h-[40px] w-full rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] pl-9 pr-3 py-1.5 text-sm text-[#111827] placeholder:text-[#606F86] transition-colors focus:border-[#3288C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20"
+                    className="min-h-[40px] w-full rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] pl-9 pr-3 py-1.5 text-sm text-[#111827] placeholder:text-[#606F86] transition-colors focus:border-[#3288C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] dark:focus:border-[#38BDF8] dark:focus:bg-[#162032]"
                   />
                 </div>
 
@@ -523,7 +566,7 @@ export function AcademicPublicPortal({
                     aria-label="Pilih Semester"
                     value={selectedSemester}
                     onChange={(e) => setSelectedSemester(e.target.value)}
-                    className="min-h-[40px] w-full cursor-pointer rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] px-3 py-1.5 text-sm text-[#111827] transition-colors focus:border-[#3288C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20"
+                    className="min-h-[40px] w-full cursor-pointer rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] px-3 py-1.5 text-sm text-[#111827] transition-colors focus:border-[#3288C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F1F5F9] dark:focus:border-[#38BDF8] dark:focus:bg-[#162032] dark:[color-scheme:dark]"
                   >
                     <option value="all">Semua Semester (1–8)</option>
                     {ACADEMIC_SEMESTERS.map((sem) => (
@@ -539,7 +582,7 @@ export function AcademicPublicPortal({
                   role="group"
                   aria-label="Filter Kelas Paralel"
                 >
-                  <span className="mr-1 text-xs font-semibold text-[#606F86]">
+                  <span className="mr-1 text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                     Kelas
                   </span>
                   <button
@@ -549,8 +592,8 @@ export function AcademicPublicPortal({
                     className={cn(
                       "min-h-8 cursor-pointer rounded-[6px] border px-3 text-xs font-semibold transition-all duration-150 active:scale-[0.97]",
                       selectedClass === "all"
-                        ? "border-[#3288C8] bg-[#EAF4FB] text-[#0B5AA2]"
-                        : "border-[#DCE4EE] bg-white text-[#334155] hover:bg-[#EEF2F7]"
+                        ? "border-[#3288C8] bg-[#EAF4FB] text-[#0B5AA2] dark:border-[#38BDF8]/55 dark:bg-[#0F2942] dark:text-[#38BDF8]"
+                        : "border-[#DCE4EE] bg-white text-[#334155] hover:bg-[#EEF2F7] dark:border-[#334155] dark:bg-[#162032] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
                     )}
                   >
                     Semua
@@ -564,8 +607,8 @@ export function AcademicPublicPortal({
                       className={cn(
                         "min-h-8 cursor-pointer rounded-[6px] border px-3 font-mono text-xs font-semibold transition-all duration-150 active:scale-[0.97]",
                         selectedClass === cls
-                          ? "border-[#3288C8] bg-[#EAF4FB] text-[#0B5AA2]"
-                          : "border-[#DCE4EE] bg-white text-[#334155] hover:bg-[#EEF2F7]"
+                          ? "border-[#3288C8] bg-[#EAF4FB] text-[#0B5AA2] dark:border-[#38BDF8]/55 dark:bg-[#0F2942] dark:text-[#38BDF8]"
+                          : "border-[#DCE4EE] bg-white text-[#334155] hover:bg-[#EEF2F7] dark:border-[#334155] dark:bg-[#162032] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
                       )}
                     >
                       {cls}
@@ -575,11 +618,11 @@ export function AcademicPublicPortal({
               </div>
 
               <div
-                className="flex flex-wrap items-center gap-1.5 border-t border-[#DCE4EE] pt-2.5"
+                className="flex flex-wrap items-center gap-1.5 border-t border-[#DCE4EE] pt-2.5 dark:border-[#1E293B]"
                 role="group"
                 aria-label="Filter Hari"
               >
-                <span className="mr-1.5 text-xs font-semibold text-[#606F86]">
+                <span className="mr-1.5 text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                   Hari
                 </span>
                 <button
@@ -589,8 +632,8 @@ export function AcademicPublicPortal({
                   className={cn(
                     "min-h-8 cursor-pointer rounded-[6px] px-3 text-xs font-semibold transition-all duration-150 active:scale-[0.97]",
                     selectedDay === "all"
-                      ? "bg-[#0B5AA2] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)]"
-                      : "text-[#334155] hover:bg-[#EEF2F7]"
+                      ? "bg-[#0B5AA2] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)] dark:bg-[#1D6FBF]"
+                      : "text-[#334155] hover:bg-[#EEF2F7] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
                   )}
                 >
                   Semua
@@ -604,8 +647,8 @@ export function AcademicPublicPortal({
                     className={cn(
                       "min-h-8 cursor-pointer rounded-[6px] px-3 text-xs font-semibold transition-all duration-150 active:scale-[0.97]",
                       selectedDay === day
-                        ? "bg-[#0B5AA2] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)]"
-                        : "text-[#334155] hover:bg-[#EEF2F7]"
+                        ? "bg-[#0B5AA2] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)] dark:bg-[#1D6FBF]"
+                        : "text-[#334155] hover:bg-[#EEF2F7] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
                     )}
                   >
                     {day}
@@ -617,10 +660,10 @@ export function AcademicPublicPortal({
             {/* Empty State */}
             {filteredSchedules.length === 0 ? (
               <div className="animate-iee-fade-in flex flex-col items-center gap-3 px-6 py-12 text-center">
-                <p className="text-sm font-semibold text-[#111827]">
+                <p className="text-sm font-semibold text-[#111827] dark:text-[#F1F5F9]">
                   Tidak ada jadwal kuliah yang cocok
                 </p>
-                <p className="text-xs text-[#606F86]">
+                <p className="text-xs text-[#606F86] dark:text-[#94A3B8]">
                   Ubah kata kunci pencarian atau pilih semester, hari, dan kelas
                   paralel lainnya.
                 </p>
@@ -639,26 +682,26 @@ export function AcademicPublicPortal({
                 {/* Mobile Stitch M1 Vertical Schedule List (< 768px) */}
                 <div
                   key={`mobile-${selectedSemester}-${selectedClass}-${selectedDay}-${showAllRows}`}
-                  className="animate-iee-fade-in divide-y divide-[#DCE4EE] md:hidden"
+                  className="animate-iee-fade-in divide-y divide-[#DCE4EE] md:hidden dark:divide-[#1E293B]"
                   aria-label="Daftar Jadwal Kuliah"
                 >
                   {displayedSchedules.map((item) => (
                     <article
                       key={item.id}
-                      className="flex flex-col gap-1.5 p-4 transition-colors duration-150 active:bg-[#EAF4FB]/40"
+                      className="flex flex-col gap-1.5 p-4 transition-colors duration-150 active:bg-[#EAF4FB]/40 dark:active:bg-[#0F2942]/50"
                     >
                       <div className="flex items-center justify-between font-mono text-xs">
-                        <span className="font-semibold text-[#0B5AA2]">
+                        <span className="font-semibold text-[#0B5AA2] dark:text-[#38BDF8]">
                           {item.course_code} • Kelas {item.class_parallel}
                         </span>
-                        <span className="tabular-nums text-[#606F86]">
+                        <span className="tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                           Sem {item.semester} • {item.sks} SKS
                         </span>
                       </div>
-                      <h3 className="text-[15px] font-semibold leading-snug text-[#111827]">
+                      <h3 className="text-[15px] font-semibold leading-snug text-[#111827] dark:text-[#F1F5F9]">
                         {item.course_name}
                       </h3>
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 font-mono text-xs tabular-nums text-[#334155]">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 font-mono text-xs tabular-nums text-[#334155] dark:text-[#CBD5E1]">
                         <span>
                           {item.day_of_week},{" "}
                           {formatScheduleRange(item.start_time, item.end_time)}
@@ -666,7 +709,7 @@ export function AcademicPublicPortal({
                         <span aria-hidden="true">•</span>
                         <span>{item.room}</span>
                       </div>
-                      <p className="text-[13px] text-[#606F86]">
+                      <p className="text-[13px] text-[#606F86] dark:text-[#94A3B8]">
                         {item.lecturer_name}
                       </p>
                     </article>
@@ -677,67 +720,67 @@ export function AcademicPublicPortal({
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full border-collapse text-left">
                     <thead>
-                      <tr className="border-b border-[#DCE4EE] bg-[#F4F7FA]">
-                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86]">
+                      <tr className="border-b border-[#DCE4EE] bg-[#F4F7FA] dark:border-[#1E293B] dark:bg-[#0F172A]">
+                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           Kode MK
                         </th>
-                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86]">
+                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           Mata Kuliah
                         </th>
-                        <th className="py-3 px-4 text-center text-xs font-semibold text-[#606F86]">
+                        <th className="py-3 px-4 text-center text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           SKS
                         </th>
-                        <th className="py-3 px-4 text-center text-xs font-semibold text-[#606F86]">
+                        <th className="py-3 px-4 text-center text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           Sem
                         </th>
-                        <th className="py-3 px-4 text-center text-xs font-semibold text-[#606F86]">
+                        <th className="py-3 px-4 text-center text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           Kelas
                         </th>
-                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86]">
+                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           Hari &amp; Jam
                         </th>
-                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86]">
+                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           Ruangan
                         </th>
-                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86]">
+                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           Dosen Pengampu
                         </th>
                       </tr>
                     </thead>
                     <tbody
                       key={`table-${selectedSemester}-${selectedClass}-${selectedDay}-${showAllRows}`}
-                      className="animate-iee-fade-in divide-y divide-[#DCE4EE] text-[14px]"
+                      className="animate-iee-fade-in divide-y divide-[#DCE4EE] text-[14px] dark:divide-[#1E293B]"
                     >
                       {displayedSchedules.map((item) => (
                         <tr
                           key={item.id}
-                          className="transition-colors duration-150 hover:bg-[#EAF4FB]/45"
+                          className="transition-colors duration-150 hover:bg-[#EAF4FB]/45 dark:hover:bg-[#162032]/85"
                         >
-                          <td className="whitespace-nowrap py-3.5 px-5 font-mono text-xs font-semibold tabular-nums text-[#0B5AA2]">
+                          <td className="whitespace-nowrap py-3.5 px-5 font-mono text-xs font-semibold tabular-nums text-[#0B5AA2] dark:text-[#38BDF8]">
                             {item.course_code}
                           </td>
-                          <td className="py-3.5 px-5 font-medium text-[#111827]">
+                          <td className="py-3.5 px-5 font-medium text-[#111827] dark:text-[#F1F5F9]">
                             {item.course_name}
                           </td>
-                          <td className="py-3.5 px-4 text-center font-mono text-sm tabular-nums text-[#334155]">
+                          <td className="py-3.5 px-4 text-center font-mono text-sm tabular-nums text-[#334155] dark:text-[#CBD5E1]">
                             {item.sks}
                           </td>
-                          <td className="py-3.5 px-4 text-center font-mono text-sm tabular-nums text-[#334155]">
+                          <td className="py-3.5 px-4 text-center font-mono text-sm tabular-nums text-[#334155] dark:text-[#CBD5E1]">
                             {item.semester}
                           </td>
                           <td className="py-3.5 px-4 text-center">
-                            <span className="inline-flex rounded-[6px] bg-[#EAF4FB] px-2 py-0.5 font-mono text-xs font-semibold text-[#0B5AA2]">
+                            <span className="inline-flex rounded-[6px] bg-[#EAF4FB] px-2 py-0.5 font-mono text-xs font-semibold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]">
                               {item.class_parallel}
                             </span>
                           </td>
-                          <td className="whitespace-nowrap py-3.5 px-5 font-mono text-xs tabular-nums text-[#111827]">
+                          <td className="whitespace-nowrap py-3.5 px-5 font-mono text-xs tabular-nums text-[#111827] dark:text-[#F1F5F9]">
                             {item.day_of_week},{" "}
                             {formatScheduleRange(item.start_time, item.end_time)}
                           </td>
-                          <td className="whitespace-nowrap py-3.5 px-5 font-mono text-xs text-[#334155]">
+                          <td className="whitespace-nowrap py-3.5 px-5 font-mono text-xs text-[#334155] dark:text-[#CBD5E1]">
                             {item.room}
                           </td>
-                          <td className="py-3.5 px-5 text-[#334155]">
+                          <td className="py-3.5 px-5 text-[#334155] dark:text-[#CBD5E1]">
                             {item.lecturer_name}
                           </td>
                         </tr>
@@ -748,15 +791,15 @@ export function AcademicPublicPortal({
 
                 {/* Expand / Collapse Footer Bar */}
                 {canToggleExpand && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE4EE] bg-[#F4F7FA] px-4 py-3 md:px-5">
-                    <span className="font-mono text-xs tabular-nums text-[#606F86]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE4EE] bg-[#F4F7FA] px-4 py-3 md:px-5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                    <span className="font-mono text-xs tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                       Menampilkan {displayedSchedules.length} dari{" "}
                       {filteredSchedules.length} jadwal perkuliahan
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowAllRows((prev) => !prev)}
-                      className="group inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0B5AA2] transition-all duration-150 hover:text-[#084782] active:scale-[0.98]"
+                      className="group inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0B5AA2] transition-all duration-150 hover:text-[#084782] active:scale-[0.98] dark:text-[#38BDF8] dark:hover:text-[#7DD3FC]"
                     >
                       {showAllRows ? (
                         <>
@@ -798,17 +841,17 @@ export function AcademicPublicPortal({
         >
           {/* Section Title Row */}
           <div className="flex flex-col gap-0.5">
-            <h2 className="text-lg md:text-[22px] font-bold tracking-[-0.2px] text-[#111827]">
+            <h2 className="text-lg md:text-[22px] font-bold tracking-[-0.2px] text-[#111827] dark:text-[#F1F5F9]">
               Berita Acara &amp; Pengumuman Resmi Prodi
             </h2>
-            <p className="text-sm text-[#606F86]">
+            <p className="text-sm text-[#606F86] dark:text-[#94A3B8]">
               Arsip dokumen resmi Program Studi Teknik Industri ITERA dalam
               format file digital.
             </p>
           </div>
 
           {/* Dedicated Full-Width Institutional Category Filter Bar */}
-          <div className="rounded-xl border border-[#DCE4EE] bg-white px-3 py-2.5 md:px-4 md:py-3">
+          <div className="rounded-xl border border-[#DCE4EE] bg-white px-3 py-2.5 md:px-4 md:py-3 dark:border-[#1E293B] dark:bg-[#111827]">
             <div
               className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 [scrollbar-width:none] md:flex-wrap"
               role="group"
@@ -821,8 +864,8 @@ export function AcademicPublicPortal({
                 className={cn(
                   "inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-all duration-150 active:scale-[0.98] whitespace-nowrap",
                   selectedCategory === "all"
-                    ? "border-[#0B5AA2] bg-[#0B5AA2] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)]"
-                    : "border-transparent bg-transparent text-[#334155] hover:border-[#DCE4EE] hover:bg-[#F4F7FA] hover:text-[#111827]"
+                    ? "border-[#0B5AA2] bg-[#0B5AA2] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)] dark:border-[#1D6FBF] dark:bg-[#1D6FBF]"
+                    : "border-transparent bg-transparent text-[#334155] hover:border-[#DCE4EE] hover:bg-[#F4F7FA] hover:text-[#111827] dark:text-[#CBD5E1] dark:hover:border-[#334155] dark:hover:bg-[#162032] dark:hover:text-[#F1F5F9]"
                 )}
               >
                 <span>Semua</span>
@@ -831,7 +874,7 @@ export function AcademicPublicPortal({
                     "rounded px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums",
                     selectedCategory === "all"
                       ? "bg-white/20 text-white"
-                      : "bg-[#EEF2F7] text-[#606F86]"
+                      : "bg-[#EEF2F7] text-[#606F86] dark:bg-[#1E293B] dark:text-[#94A3B8]"
                   )}
                 >
                   {beritaCountsByCategory.all ?? 0}
@@ -850,8 +893,8 @@ export function AcademicPublicPortal({
                     className={cn(
                       "inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-all duration-150 active:scale-[0.98] whitespace-nowrap",
                       isActive
-                        ? "border-[#0B5AA2] bg-[#0B5AA2] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)]"
-                        : "border-transparent bg-transparent text-[#334155] hover:border-[#DCE4EE] hover:bg-[#F4F7FA] hover:text-[#111827]"
+                        ? "border-[#0B5AA2] bg-[#0B5AA2] text-white shadow-[0_1px_2px_rgba(11,90,162,0.2)] dark:border-[#1D6FBF] dark:bg-[#1D6FBF]"
+                        : "border-transparent bg-transparent text-[#334155] hover:border-[#DCE4EE] hover:bg-[#F4F7FA] hover:text-[#111827] dark:text-[#CBD5E1] dark:hover:border-[#334155] dark:hover:bg-[#162032] dark:hover:text-[#F1F5F9]"
                     )}
                   >
                     <span>{cat.label}</span>
@@ -860,7 +903,7 @@ export function AcademicPublicPortal({
                         "rounded px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums",
                         isActive
                           ? "bg-white/20 text-white"
-                          : "bg-[#EEF2F7] text-[#606F86]"
+                          : "bg-[#EEF2F7] text-[#606F86] dark:bg-[#1E293B] dark:text-[#94A3B8]"
                       )}
                     >
                       {count}
@@ -872,13 +915,13 @@ export function AcademicPublicPortal({
           </div>
 
           {filteredBerita.length === 0 ? (
-            <div className="flex flex-col items-center gap-2.5 rounded-xl border border-[#DCE4EE] bg-white px-6 py-10 text-center">
+            <div className="flex flex-col items-center gap-2.5 rounded-xl border border-[#DCE4EE] bg-white px-6 py-10 text-center dark:border-[#1E293B] dark:bg-[#111827]">
               <FileText
-                className="h-5 w-5 text-[#606F86]"
+                className="h-5 w-5 text-[#606F86] dark:text-[#94A3B8]"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <p className="text-sm text-[#606F86]">
+              <p className="text-sm text-[#606F86] dark:text-[#94A3B8]">
                 Belum ada file resmi untuk kategori ini.
               </p>
               <Button
@@ -898,7 +941,7 @@ export function AcademicPublicPortal({
               {filteredBerita.map((doc) => (
                 <article
                   key={doc.id}
-                  className="hover-lift-subtle flex h-full flex-col justify-between gap-5 rounded-xl border border-[#DCE4EE] bg-white p-5 hover:border-[#3288C8]/55"
+                  className="hover-lift-subtle flex h-full flex-col justify-between gap-5 rounded-xl border border-[#DCE4EE] bg-white p-5 hover:border-[#3288C8]/55 dark:border-[#1E293B] dark:bg-[#111827] dark:hover:border-[#38BDF8]/50"
                 >
                   <div className="flex flex-col gap-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -910,27 +953,27 @@ export function AcademicPublicPortal({
                       >
                         {normalizeCategoryLabel(doc.category)}
                       </span>
-                      <span className="font-mono text-xs tabular-nums text-[#606F86]">
+                      <span className="font-mono text-xs tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                         {formatIndonesianDate(doc.published_at)}
                       </span>
                     </div>
 
-                    <h3 className="text-base font-semibold leading-snug text-[#111827]">
+                    <h3 className="text-base font-semibold leading-snug text-[#111827] dark:text-[#F1F5F9]">
                       {doc.title}
                     </h3>
 
                     {doc.summary && (
-                      <p className="line-clamp-2 text-sm leading-relaxed text-[#334155]">
+                      <p className="line-clamp-2 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
                         {doc.summary}
                       </p>
                     )}
                   </div>
 
-                  <footer className="flex items-center gap-2 border-t border-[#DCE4EE] pt-3">
+                  <footer className="flex items-center gap-2 border-t border-[#DCE4EE] pt-3 dark:border-[#1E293B]">
                     <button
                       type="button"
                       onClick={() => setPreviewDoc(doc)}
-                      className="group/preview inline-flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#EEF2F7] px-3 text-[13px] font-semibold text-[#111827] transition-all duration-150 hover:bg-[#EAF4FB] hover:text-[#0B5AA2] active:scale-[0.98]"
+                      className="group/preview inline-flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#EEF2F7] px-3 text-[13px] font-semibold text-[#111827] transition-all duration-150 hover:bg-[#EAF4FB] hover:text-[#0B5AA2] active:scale-[0.98] dark:bg-[#1E293B] dark:text-[#F1F5F9] dark:hover:bg-[#0F2942] dark:hover:text-[#38BDF8]"
                     >
                       <Eye
                         className="h-[17px] w-[17px] transition-transform duration-150 group-hover/preview:scale-110"
@@ -946,7 +989,7 @@ export function AcademicPublicPortal({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Unduh File ${doc.title}`}
-                      className="group/dl inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#DCE4EE] text-[#334155] transition-all duration-150 hover:border-[#3288C8]/45 hover:bg-[#EEF2F7] hover:text-[#0B5AA2] active:scale-[0.96]"
+                      className="group/dl inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#DCE4EE] text-[#334155] transition-all duration-150 hover:border-[#3288C8]/45 hover:bg-[#EEF2F7] hover:text-[#0B5AA2] active:scale-[0.96] dark:border-[#334155] dark:text-[#CBD5E1] dark:hover:border-[#38BDF8]/45 dark:hover:bg-[#0F2942] dark:hover:text-[#38BDF8]"
                     >
                       <Download
                         className="h-[18px] w-[18px] transition-transform duration-150 group-hover/dl:translate-y-0.5"
@@ -963,13 +1006,15 @@ export function AcademicPublicPortal({
       </main>
 
       {/* Stitch D1 Clean Footer */}
-      <footer className="border-t border-[#DCE4EE] bg-white py-5">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 md:px-8 text-[13px] text-[#606F86]">
+      <footer className="border-t border-[#DCE4EE] bg-white py-5 dark:border-[#1E293B] dark:bg-[#111827]">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 md:px-8 text-[13px] text-[#606F86] dark:text-[#94A3B8]">
           <span>
             © 2026 Program Studi Teknik Industri — Institut Teknologi Sumatera
             (ITERA)
           </span>
-          <span className="font-mono text-xs text-[#606F86]">IEE ITERA</span>
+          <span className="font-mono text-xs text-[#606F86] dark:text-[#94A3B8]">
+            IEE ITERA
+          </span>
         </div>
       </footer>
 
@@ -983,12 +1028,12 @@ export function AcademicPublicPortal({
         <DialogContent className="h-[92dvh] w-[calc(100vw-1rem)] max-w-5xl p-0 sm:h-[88vh] sm:w-[92vw]">
           {previewDoc && (
             <>
-              <DialogHeader className="shrink-0 bg-white">
+              <DialogHeader className="shrink-0 bg-white dark:bg-[#111827]">
                 <div className="mb-1 flex flex-wrap items-center gap-2">
                   <Badge variant={getCategoryBadgeVariant(previewDoc.category)}>
                     {normalizeCategoryLabel(previewDoc.category)}
                   </Badge>
-                  <span className="font-mono text-[11px] tabular-nums text-[#606F86]">
+                  <span className="font-mono text-[11px] tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                     {formatIndonesianDate(previewDoc.published_at)}
                   </span>
                 </div>
@@ -1002,7 +1047,7 @@ export function AcademicPublicPortal({
                 )}
               </DialogHeader>
 
-              <div className="flex-1 min-h-0 bg-[#F4F7FA] p-3">
+              <div className="flex-1 min-h-0 bg-[#F4F7FA] p-3 dark:bg-[#0B1120]">
                 <ResponsivePdfViewer
                   fileUrl={previewDoc.pdf_url}
                   title={previewDoc.title}

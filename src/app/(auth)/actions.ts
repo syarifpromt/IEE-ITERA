@@ -33,10 +33,15 @@ function sanitizeNextPath(
   if (!nextPath || !nextPath.startsWith("/") || nextPath.startsWith("//")) {
     return defaultPath;
   }
-  if (role === "dosen" && nextPath.startsWith("/dosen")) {
+  const hasAllowedPrefix = (prefix: string) =>
+    nextPath === prefix ||
+    nextPath.startsWith(`${prefix}/`) ||
+    nextPath.startsWith(`${prefix}?`);
+
+  if (role === "dosen" && hasAllowedPrefix("/dosen")) {
     return nextPath;
   }
-  if (role === "mahasiswa" && nextPath.startsWith("/mahasiswa")) {
+  if (role === "mahasiswa" && hasAllowedPrefix("/mahasiswa")) {
     return nextPath;
   }
   return defaultPath;
@@ -153,6 +158,7 @@ export async function registerAction(
         ? (rawDevRole as DevPrototypeRole)
         : undefined,
     useDevRoleOverride,
+    nextPath: String(formData.get("nextPath") ?? ""),
   });
 
   if (!parsed.success) {
@@ -283,7 +289,7 @@ export async function registerAction(
         };
       }
 
-      redirect(assignedRole === "dosen" ? "/dosen" : "/mahasiswa");
+      redirect(sanitizeNextPath(parsed.data.nextPath, assignedRole));
     }
   }
 
@@ -334,7 +340,7 @@ export async function registerAction(
   }
 
   if (data.session) {
-    redirect(assignedRole === "dosen" ? "/dosen" : "/mahasiswa");
+    redirect(sanitizeNextPath(parsed.data.nextPath, assignedRole));
   }
 
   return {

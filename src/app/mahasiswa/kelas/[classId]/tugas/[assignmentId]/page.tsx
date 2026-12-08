@@ -5,9 +5,11 @@ import { StudentAssignmentSubmissionView } from "@/components/classroom/StudentA
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { requireAuthenticatedProfile } from "@/lib/auth/session";
+import {
+  getAuthorizedDataClient,
+  loadClassroomDetailRosterAndTeam,
+} from "@/lib/classroom/team-teaching-loader";
 import type {
-  ClassRow,
-  ProfileRow,
   StudentSafeAssignmentRow,
   StudentSafeSubmissionRow,
 } from "@/types/database";
@@ -20,13 +22,15 @@ interface StudentAssignmentPageProps {
   params: Promise<{ classId: string; assignmentId: string }>;
 }
 
-async function StudentAssignmentContent({ params }: StudentAssignmentPageProps) {
+async function StudentAssignmentContent({
+  params,
+}: StudentAssignmentPageProps) {
   const { classId, assignmentId } = await params;
   const { supabase, userId, profile, requestTimestampMs } =
     await requireAuthenticatedProfile({
-    expectedRole: "mahasiswa",
-    nextPath: `/mahasiswa/kelas/${classId}/tugas/${assignmentId}`,
-  });
+      expectedRole: "mahasiswa",
+      nextPath: `/mahasiswa/kelas/${classId}/tugas/${assignmentId}`,
+    });
 
   // Verify membership
   const { data: membership } = await supabase
@@ -40,28 +44,29 @@ async function StudentAssignmentContent({ params }: StudentAssignmentPageProps) 
     redirect("/mahasiswa");
   }
 
-  // STRICT SECURITY: Reads ONLY from student_assignments_safe_view & student_submissions_safe_view.
-  // Never queries public.assignments (which holds answer_key_pdf_path) or public.submissions directly.
-  const [clsRes, safeAssignmentRes, safeSubmissionRes] = await Promise.all([
-    supabase
-      .from("classes")
-      .select("*")
-      .eq("id", classId)
-      .maybeSingle<ClassRow>(),
-    supabase
-      .from("student_assignments_safe_view")
-      .select("*")
-      .eq("id", assignmentId)
-      .eq("class_id", classId)
-      .maybeSingle<StudentSafeAssignmentRow>(),
-    supabase
-      .from("student_submissions_safe_view")
-      .select("*")
-      .eq("assignment_id", assignmentId)
-      .maybeSingle<StudentSafeSubmissionRow>(),
-  ]);
+  // STRICT SECURITY: Reads ONLY from student_assignments_safe_view & student_submissions_safe_view
+  const [rosterBundle, safeAssignmentRes, safeSubmissionRes] =
+    await Promise.all([
+      loadClassroomDetailRosterAndTeam({
+        supabase,
+        classId,
+        viewerId: userId,
+        viewerRole: "mahasiswa",
+      }),
+      supabase
+        .from("student_assignments_safe_view")
+        .select("*")
+        .eq("id", assignmentId)
+        .eq("class_id", classId)
+        .maybeSingle<StudentSafeAssignmentRow>(),
+      supabase
+        .from("student_submissions_safe_view")
+        .select("*")
+        .eq("assignment_id", assignmentId)
+        .maybeSingle<StudentSafeSubmissionRow>(),
+    ]);
 
-  const cls = clsRes.data;
+  const cls = rosterBundle.cls;
   const rawAssignment = safeAssignmentRes.data;
 
   if (!cls || !rawAssignment) {
@@ -76,14 +81,29 @@ async function StudentAssignmentContent({ params }: StudentAssignmentPageProps) 
     max_score: Number(rawAssignment.max_score),
   };
 
-  const submission = safeSubmissionRes.data ?? null;
+  let submission = safeSubmissionRes.data ?? null;
 
-  const [lecturerRes, questionSigned, submissionSigned] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("full_name")
-      .eq("id", cls.lecturer_id)
-      .maybeSingle<Pick<ProfileRow, "full_name">>(),
+  // Resolve validator lecturer's name ONLY after status === 'validated'
+  if (submission && submission.status === "validated") {
+    const dataClient = getAuthorizedDataClient(supabase);
+    const { data: valMeta } = await dataClient
+      .from("submissions")
+      .select("validated_by")
+      .eq("id", submission.id)
+      .eq("student_id", userId)
+      .maybeSingle<{ validated_by: string | null }>();
+
+    const valName = valMeta?.validated_by
+      ? (rosterBundle.lecturerNameById.get(valMeta.validated_by) ?? null)
+      : null;
+
+    submission = {
+      ...submission,
+      validated_by_name: valName,
+    };
+  }
+
+  const [questionSigned, submissionSigned] = await Promise.all([
     supabase.storage
       .from("class-materials")
       .createSignedUrl(assignment.question_pdf_path, 3600),
@@ -110,7 +130,7 @@ async function StudentAssignmentContent({ params }: StudentAssignmentPageProps) 
     >
       <StudentAssignmentSubmissionView
         cls={cls}
-        lecturerName={lecturerRes.data?.full_name ?? "Dosen Pengampu"}
+        lecturerName={rosterBundle.teachingTeamSummary}
         studentId={userId}
         studentNim={profile.nim_nip}
         assignment={assignment}

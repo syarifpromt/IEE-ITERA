@@ -21,7 +21,7 @@ export default function PublicPortalPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F4F7FA] flex items-center justify-center p-6 text-xs text-[#606F86]">
+        <div className="min-h-screen bg-background flex items-center justify-center p-6 text-xs text-on-surface-muted">
           Memuat Portal Akademik IEE ITERA...
         </div>
       }

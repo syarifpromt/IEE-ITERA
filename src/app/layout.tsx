@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  ThemeInitScript,
+  ThemeProvider,
+} from "@/components/theme/ThemeProvider";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -43,11 +47,14 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${jetBrainsMono.variable}`}
     >
+      <head>
+        <ThemeInitScript />
+      </head>
       <body
         suppressHydrationWarning
         className="min-h-screen bg-background text-on-surface font-body antialiased selection:bg-cerulean-tint selection:text-primary"
       >
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

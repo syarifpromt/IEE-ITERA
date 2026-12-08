@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Loader2,
   Maximize2,
+  SunDim,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -50,6 +51,7 @@ export default function PdfCanvasInner({
   );
   const [zoomFactor, setZoomFactor] = React.useState<number>(1);
   const [isFitWidth, setIsFitWidth] = React.useState<boolean>(true);
+  const [dimPaper, setDimPaper] = React.useState<boolean>(false);
   const [loadError, setLoadError] = React.useState<string | null>(null);
 
   // Dynamically measure container width for ergonomic Fit-Width on mobile & desktop
@@ -106,12 +108,12 @@ export default function PdfCanvasInner({
   return (
     <div
       className={cn(
-        "flex h-full min-h-[280px] sm:min-h-[420px] w-full flex-col overflow-hidden rounded-lg border border-[#DCE4EE] bg-white",
+        "flex h-full min-h-[280px] sm:min-h-[420px] w-full flex-col overflow-hidden rounded-lg border border-[#DCE4EE] bg-white dark:border-[#1E293B] dark:bg-[#111827]",
         className
       )}
     >
       {/* Compact Precision PDF Toolbar (Single-row on 360px mobile & desktop) */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#DCE4EE] bg-[#F4F7FA] px-2 py-1.5 sm:gap-2 sm:px-3">
+      <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#DCE4EE] bg-[#F4F7FA] px-1.5 py-1.5 sm:gap-2 sm:px-3 dark:border-[#1E293B] dark:bg-[#162032]">
         {/* Page Navigation */}
         <div className="flex items-center gap-1 sm:gap-1.5">
           <Button
@@ -121,13 +123,13 @@ export default function PdfCanvasInner({
             onClick={() => goToPage(pageNumber - 1)}
             disabled={pageNumber <= 1 || numPages <= 1}
             aria-label="Halaman sebelumnya"
-            className="h-8 w-8 sm:h-9 sm:w-9 lg:h-8 lg:w-8"
+            className="h-7 w-7 sm:h-9 sm:w-9 lg:h-8 lg:w-8"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </Button>
 
-          <div className="flex h-8 sm:h-9 lg:h-8 items-center gap-1 rounded-md border border-slate-200 bg-white px-2 sm:px-2.5">
-            <span className="hidden sm:inline text-xs text-slate-500">
+          <div className="flex h-7 sm:h-9 lg:h-8 items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 sm:px-2.5 dark:border-[#334155] dark:bg-[#0F172A]">
+            <span className="hidden sm:inline text-xs text-slate-500 dark:text-[#94A3B8]">
               Hal
             </span>
             {numPages > 1 ? (
@@ -135,22 +137,22 @@ export default function PdfCanvasInner({
                 aria-label="Pilih halaman file"
                 value={pageNumber}
                 onChange={(e) => goToPage(Number(e.target.value))}
-                className="cursor-pointer bg-transparent font-mono text-xs tabular-nums text-slate-900 focus:outline-none"
+                className="cursor-pointer bg-transparent font-mono text-xs tabular-nums text-slate-900 focus:outline-none dark:text-[#F1F5F9] dark:[color-scheme:dark]"
               >
                 {Array.from({ length: numPages }, (_, idx) => idx + 1).map(
                   (num) => (
-                    <option key={num} value={num}>
+                    <option key={num} value={num} className="dark:bg-[#0F172A]">
                       {num}
                     </option>
                   )
                 )}
               </select>
             ) : (
-              <span className="font-mono text-xs tabular-nums text-slate-900">
+              <span className="font-mono text-xs tabular-nums text-slate-900 dark:text-[#F1F5F9]">
                 {numPages > 0 ? pageNumber : "-"}
               </span>
             )}
-            <span className="font-mono text-xs tabular-nums text-slate-500">
+            <span className="font-mono text-xs tabular-nums text-slate-500 dark:text-[#94A3B8]">
               / {numPages > 0 ? numPages : "-"}
             </span>
           </div>
@@ -162,13 +164,13 @@ export default function PdfCanvasInner({
             onClick={() => goToPage(pageNumber + 1)}
             disabled={numPages <= 1 || pageNumber >= numPages}
             aria-label="Halaman berikutnya"
-            className="h-8 w-8 sm:h-9 sm:w-9 lg:h-8 lg:w-8"
+            className="h-7 w-7 sm:h-9 sm:w-9 lg:h-8 lg:w-8"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
 
-        {/* Zoom & Fit-Width Controls */}
+        {/* Zoom, Fit-Width & Optional Night Paper Dim Controls */}
         <div className="flex items-center gap-1 sm:gap-1.5">
           <Button
             type="button"
@@ -177,7 +179,7 @@ export default function PdfCanvasInner({
             onClick={handleZoomOut}
             disabled={zoomFactor <= MIN_ZOOM}
             aria-label="Perkecil tampilan file"
-            className="h-8 w-8 sm:h-9 sm:w-9 lg:h-8 lg:w-8"
+            className="h-7 w-7 sm:h-9 sm:w-9 lg:h-8 lg:w-8"
           >
             <ZoomOut className="h-4 w-4" aria-hidden="true" />
           </Button>
@@ -188,8 +190,9 @@ export default function PdfCanvasInner({
             size="sm"
             onClick={handleFitWidth}
             className={cn(
-              "h-8 px-2 sm:h-9 sm:px-3 lg:h-8",
-              isFitWidth && "border-[#3288C8]/50 bg-[#EAF4FB] text-[#0B5AA2]"
+              "h-7 px-1.5 sm:h-9 sm:px-3 lg:h-8",
+              isFitWidth &&
+                "border-[#3288C8]/50 bg-[#EAF4FB] text-[#0B5AA2] dark:border-[#38BDF8]/50 dark:bg-[#0F2942] dark:text-[#38BDF8]"
             )}
             aria-pressed={isFitWidth}
           >
@@ -207,16 +210,39 @@ export default function PdfCanvasInner({
             onClick={handleZoomIn}
             disabled={zoomFactor >= MAX_ZOOM}
             aria-label="Perbesar tampilan file"
-            className="h-8 w-8 sm:h-9 sm:w-9 lg:h-8 lg:w-8"
+            className="h-7 w-7 sm:h-9 sm:w-9 lg:h-8 lg:w-8"
           >
             <ZoomIn className="h-4 w-4" aria-hidden="true" />
+          </Button>
+
+          {/* Optional Night Paper Dimmer (Visible in Dark Mode; keeps original ink accurate by default) */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setDimPaper((prev) => !prev)}
+            aria-pressed={dimPaper}
+            aria-label="Redupkan kecerahan kertas file"
+            title={
+              dimPaper
+                ? "Kertas diredupkan — klik untuk putih asli"
+                : "Redupkan putih kertas untuk baca malam"
+            }
+            className={cn(
+              "hidden dark:inline-flex h-7 w-7 px-0 sm:h-9 sm:w-auto sm:px-2.5 lg:h-8",
+              dimPaper &&
+                "dark:border-[#FBBF24]/50 dark:bg-[#2A2210] dark:text-[#FBBF24]"
+            )}
+          >
+            <SunDim className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden xl:inline">Redupkan Kertas</span>
           </Button>
 
           <Button
             asChild
             variant="outline"
             size="sm"
-            className="h-8 px-2 sm:h-9 sm:px-3 lg:h-8"
+            className="h-7 w-7 px-0 sm:h-9 sm:w-auto sm:px-3 lg:h-8"
           >
             <a
               href={fileUrl}
@@ -232,10 +258,10 @@ export default function PdfCanvasInner({
         </div>
       </div>
 
-      {/* Stitch MCP Anti-Glare PDF Stage Backdrop (#E4ECF4) */}
+      {/* Stitch MCP Anti-Glare PDF Stage Backdrop (#E4ECF4 -> #0F172A in Dark Mode) */}
       <div
         ref={stageRef}
-        className="relative flex-1 overflow-auto bg-[#E4ECF4] p-3 sm:p-5"
+        className="relative flex-1 overflow-auto bg-[#E4ECF4] p-3 sm:p-5 dark:bg-[#0F172A]"
       >
         {loadError ? (
           <div className="mx-auto my-8 max-w-md rounded-md border border-error/30 bg-surface p-6 text-center shadow-sm flex flex-col items-center gap-3">
@@ -298,7 +324,13 @@ export default function PdfCanvasInner({
               }
               className="flex flex-col items-center"
             >
-              <div className="overflow-hidden rounded-[4px] border border-slate-300/80 bg-white shadow-[0_2px_8px_rgba(15,23,42,0.08)]">
+              <div
+                className={cn(
+                  "overflow-hidden rounded-[4px] border border-slate-300/80 bg-white shadow-[0_2px_8px_rgba(15,23,42,0.08)] transition-[filter] duration-200 dark:border-[#334155] dark:shadow-[0_4px_20px_rgba(2,6,23,0.55)]",
+                  dimPaper &&
+                    "dark:brightness-[0.88] dark:contrast-[1.03] dark:sepia-[0.06]"
+                )}
+              >
                 <Page
                   pageNumber={pageNumber}
                   width={computedPageWidth}

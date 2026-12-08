@@ -10,6 +10,12 @@ import {
   roundScore,
 } from "@/lib/ai/schema";
 import { generateJoinCode } from "@/lib/classroom/join-code";
+import {
+  isSameLecturerIdentity,
+  splitLecturerTeamNames,
+} from "@/lib/classroom/team-teaching";
+import { makeCourseParallelKey } from "@/lib/academic/personal-schedule";
+import { EXAM_MODES, SEED_ACADEMIC_SCHEDULES } from "@/lib/academic/seed-data";
 import { isSafePdfStoragePath } from "@/lib/security/validation";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import {
@@ -18,9 +24,13 @@ import {
 } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type {
+  AcademicScheduleRow,
   AssignmentRow,
   ClassRow,
+  ClassTeachingLecturerItem,
   CourseMaterialRow,
+  ExamMode,
+  ExamScheduleRow,
   ProfileRow,
   SubmissionRow,
 } from "@/types/database";
@@ -140,9 +150,14 @@ async function requireDosenSession() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, role")
+    .select("id, full_name, nim_nip, email, role, is_prodi_admin")
     .eq("id", user.id)
-    .maybeSingle<Pick<ProfileRow, "id" | "role">>();
+    .maybeSingle<
+      Pick<
+        ProfileRow,
+        "id" | "full_name" | "nim_nip" | "email" | "role" | "is_prodi_admin"
+      >
+    >();
 
   if (!profile || profile.role !== "dosen") {
     return {
@@ -151,7 +166,165 @@ async function requireDosenSession() {
     };
   }
 
-  return { ok: true as const, supabase, userId: user.id };
+  const dataClient = isSupabaseAdminConfigured()
+    ? createAdminSupabaseClient()
+    : supabase;
+
+  return {
+    ok: true as const,
+    supabase,
+    dataClient,
+    userId: user.id,
+    fullName: profile.full_name,
+    nimNip: profile.nim_nip,
+    email: profile.email,
+    isProdiAdmin: Boolean(profile.is_prodi_admin),
+  };
+}
+
+function isMissingMigrationError(
+  err: { code?: string; message?: string } | null
+): boolean {
+  if (!err) return false;
+  const code = err.code ?? "";
+  const msg = (err.message ?? "").toLowerCase();
+  return (
+    code === "42P01" ||
+    code === "42703" ||
+    code === "PGRST204" ||
+    code === "PGRST205" ||
+    msg.includes("does not exist") ||
+    msg.includes("schema cache")
+  );
+}
+
+/**
+ * Memeriksa apakah Dosen merupakan anggota Tim Pengampu kelas (pembuat kelas,
+ * terdaftar di class_lecturers, atau namanya tercantum di Jadwal Resmi Prodi)
+ * ATAU merupakan Pengelola Prodi — digunakan untuk pengaman aksi destruktif.
+ */
+async function checkTeachingTeamOrProdiAdmin(
+  auth: Extract<Awaited<ReturnType<typeof requireDosenSession>>, { ok: true }>,
+  classId: string
+): Promise<{
+  exists: boolean;
+  allowed: boolean;
+  cls: ClassRow | null;
+}> {
+  const { data: cls } = await auth.dataClient
+    .from("classes")
+    .select("*")
+    .eq("id", classId)
+    .maybeSingle<ClassRow>();
+
+  if (!cls) {
+    return { exists: false, allowed: false, cls: null };
+  }
+
+  if (auth.isProdiAdmin || cls.lecturer_id === auth.userId) {
+    return { exists: true, allowed: true, cls };
+  }
+
+  const { data: coRow, error: coErr } = await auth.dataClient
+    .from("class_lecturers")
+    .select("id")
+    .eq("class_id", classId)
+    .eq("lecturer_id", auth.userId)
+    .maybeSingle();
+
+  if (!coErr && coRow) {
+    return { exists: true, allowed: true, cls };
+  }
+
+  // Fallback pencocokan nama pada Jadwal Resmi Prodi
+  const { data: schRows } = await auth.dataClient
+    .from("academic_schedules")
+    .select("course_code, class_parallel, lecturer_name");
+
+  const schedules =
+    schRows && schRows.length > 0
+      ? (schRows as Pick<
+          AcademicScheduleRow,
+          "course_code" | "class_parallel" | "lecturer_name"
+        >[])
+      : SEED_ACADEMIC_SCHEDULES;
+
+  const targetKey = makeCourseParallelKey(cls.course_code, cls.class_parallel);
+  const matchedBySchedule = schedules.some(
+    (s) =>
+      makeCourseParallelKey(s.course_code, s.class_parallel) === targetKey &&
+      splitLecturerTeamNames(s.lecturer_name).some((name) =>
+        isSameLecturerIdentity(name, auth.fullName)
+      )
+  );
+
+  return { exists: true, allowed: matchedBySchedule, cls };
+}
+
+export async function createLecturerStorageUploadTokenAction(input: {
+  bucket: "class-materials" | "answer-keys";
+  class_id: string;
+  storage_path: string;
+}): Promise<ClassroomActionResult<{ path: string; token: string }>> {
+  const auth = await requireDosenSession();
+  if (!auth.ok) return { ok: false, message: auth.error };
+
+  const schema = z.object({
+    bucket: z.enum(["class-materials", "answer-keys"]),
+    class_id: z.string().uuid("ID kelas tidak valid."),
+    storage_path: z.string().trim().min(5, "Path penyimpanan tidak valid."),
+  });
+
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message:
+        parsed.error.issues[0]?.message ?? "Parameter unggah tidak valid.",
+    };
+  }
+
+  if (
+    !isSafePdfStoragePath(
+      parsed.data.storage_path,
+      `${parsed.data.class_id}/`
+    )
+  ) {
+    return {
+      ok: false,
+      message: "Path penyimpanan file tidak sesuai struktur kelas.",
+    };
+  }
+
+  const { data: cls } = await auth.dataClient
+    .from("classes")
+    .select("id")
+    .eq("id", parsed.data.class_id)
+    .maybeSingle();
+
+  if (!cls) {
+    return { ok: false, message: "Ruang kelas tidak ditemukan." };
+  }
+
+  const { data, error } = await auth.dataClient.storage
+    .from(parsed.data.bucket)
+    .createSignedUploadUrl(parsed.data.storage_path);
+
+  if (error || !data?.token) {
+    return {
+      ok: false,
+      message: `Gagal menyiapkan izin unggah file: ${error?.message ?? "Tidak diketahui"}`,
+    };
+  }
+
+  return {
+    ok: true,
+    message: "Token unggah siap.",
+    data: {
+      path: data.path,
+      token: data.token,
+    },
+  };
 }
 
 export async function createClassAction(input: {
@@ -177,19 +350,12 @@ export async function createClassAction(input: {
     };
   }
 
-  // Generate unique 6-char join_code without 0/O/1/I
-  // Gunakan admin client bila tersedia agar pengecekan unik tetap mencakup kelas dosen lain
-  // meskipun RLS public.classes membatasi SELECT hanya ke kelas terkait.
-  const lookupClient = isSupabaseAdminConfigured()
-    ? createAdminSupabaseClient()
-    : auth.supabase;
-
   let data: ClassRow | null = null;
   let lastErrorMessage = "Tidak diketahui";
 
   for (let attempt = 0; attempt < 8; attempt++) {
     const candidate = generateJoinCode(6);
-    const { data: existing } = await lookupClient
+    const { data: existing } = await auth.dataClient
       .from("classes")
       .select("id")
       .eq("join_code", candidate)
@@ -218,7 +384,6 @@ export async function createClassAction(input: {
     }
 
     if (error?.code === "23505") {
-      // Tabrakan join_code unik — ulangi dengan kode baru
       continue;
     }
 
@@ -233,7 +398,70 @@ export async function createClassAction(input: {
     };
   }
 
+  // Daftarkan pembuat kelas sebagai 'koordinator' & rekan dosen dari Jadwal Resmi Prodi (bila tabel 008 tersedia)
+  const teamInserts: {
+    class_id: string;
+    lecturer_id: string;
+    role_label: "koordinator" | "pengajar";
+  }[] = [
+    {
+      class_id: data.id,
+      lecturer_id: auth.userId,
+      role_label: "koordinator",
+    },
+  ];
+
+  const [{ data: schRows }, { data: dosenProfiles }] = await Promise.all([
+    auth.dataClient
+      .from("academic_schedules")
+      .select("course_code, class_parallel, lecturer_name"),
+    auth.dataClient
+      .from("profiles")
+      .select("id, full_name")
+      .eq("role", "dosen"),
+  ]);
+
+  const schedules =
+    schRows && schRows.length > 0
+      ? (schRows as Pick<
+          AcademicScheduleRow,
+          "course_code" | "class_parallel" | "lecturer_name"
+        >[])
+      : SEED_ACADEMIC_SCHEDULES;
+
+  const targetKey = makeCourseParallelKey(data.course_code, data.class_parallel);
+  const matchingSchedules = schedules.filter(
+    (s) => makeCourseParallelKey(s.course_code, s.class_parallel) === targetKey
+  );
+
+  for (const sch of matchingSchedules) {
+    for (const schedName of splitLecturerTeamNames(sch.lecturer_name)) {
+      const matched = ((dosenProfiles ?? []) as Pick<
+        ProfileRow,
+        "id" | "full_name"
+      >[]).find(
+        (p) =>
+          p.id !== auth.userId && isSameLecturerIdentity(p.full_name, schedName)
+      );
+      if (
+        matched &&
+        !teamInserts.some((item) => item.lecturer_id === matched.id)
+      ) {
+        teamInserts.push({
+          class_id: data.id,
+          lecturer_id: matched.id,
+          role_label: "pengajar",
+        });
+      }
+    }
+  }
+
+  await auth.dataClient
+    .from("class_lecturers")
+    .upsert(teamInserts, { onConflict: "class_id,lecturer_id" });
+
   revalidatePath("/dosen");
+  revalidatePath("/dosen/jadwal");
   return {
     ok: true,
     message: `Kelas ${data.course_code} (${data.class_parallel}) berhasil dibuat dengan kode ${data.join_code}.`,
@@ -247,7 +475,14 @@ export async function createCourseMaterialAction(input: {
   title: string;
   description?: string;
   file_pdf_path: string;
-}): Promise<ClassroomActionResult<CourseMaterialRow & { signedUrl: string | null }>> {
+}): Promise<
+  ClassroomActionResult<
+    CourseMaterialRow & {
+      signedUrl: string | null;
+      uploadedByName: string;
+    }
+  >
+> {
   const auth = await requireDosenSession();
   if (!auth.ok) return { ok: false, message: auth.error };
 
@@ -277,21 +512,21 @@ export async function createCourseMaterialAction(input: {
     };
   }
 
-  const { data: cls } = await auth.supabase
+  // Setiap akun Dosen di Prodi diizinkan mengunggah modul perkuliahan
+  const { data: cls } = await auth.dataClient
     .from("classes")
     .select("id")
     .eq("id", parsed.data.class_id)
-    .eq("lecturer_id", auth.userId)
     .maybeSingle();
 
   if (!cls) {
     return {
       ok: false,
-      message: "Anda tidak memiliki izin mengunggah materi pada kelas ini.",
+      message: "Ruang kelas tidak ditemukan.",
     };
   }
 
-  const { data, error } = await auth.supabase
+  const { data, error } = await auth.dataClient
     .from("course_materials")
     .insert({
       class_id: parsed.data.class_id,
@@ -311,7 +546,7 @@ export async function createCourseMaterialAction(input: {
     };
   }
 
-  const { data: signed } = await auth.supabase.storage
+  const { data: signed } = await auth.dataClient.storage
     .from("class-materials")
     .createSignedUrl(data.file_pdf_path, 3600);
 
@@ -320,10 +555,11 @@ export async function createCourseMaterialAction(input: {
 
   return {
     ok: true,
-    message: `Materi Pertemuan ${data.meeting_number} berhasil ditambahkan.`,
+    message: `Materi Pertemuan ${data.meeting_number} berhasil ditambahkan oleh ${auth.fullName}.`,
     data: {
       ...data,
       signedUrl: signed?.signedUrl ?? null,
+      uploadedByName: auth.fullName,
     },
   };
 }
@@ -347,23 +583,24 @@ export async function deleteCourseMaterialAction(
   if (!idCheck.success) {
     return {
       ok: false,
-      message: idCheck.error.issues[0]?.message ?? "Parameter hapus tidak valid.",
+      message:
+        idCheck.error.issues[0]?.message ?? "Parameter hapus tidak valid.",
     };
   }
 
-  const { data: cls } = await auth.supabase
-    .from("classes")
-    .select("id")
-    .eq("id", idCheck.data.classId)
-    .eq("lecturer_id", auth.userId)
-    .maybeSingle();
-
-  if (!cls) {
-    return { ok: false, message: "Akses ditolak untuk kelas ini." };
+  const perm = await checkTeachingTeamOrProdiAdmin(auth, idCheck.data.classId);
+  if (!perm.exists) {
+    return { ok: false, message: "Ruang kelas tidak ditemukan." };
+  }
+  if (!perm.allowed) {
+    return {
+      ok: false,
+      message:
+        "Aksi dibatasi: hanya Tim Dosen Pengampu kelas ini atau Pengelola Prodi yang dapat menghapus modul.",
+    };
   }
 
-  // Ambil path file otoritatif dari database (JANGAN pernah mempercayai path dari klien)
-  const { data: materialRow } = await auth.supabase
+  const { data: materialRow } = await auth.dataClient
     .from("course_materials")
     .select("id, file_pdf_path")
     .eq("id", idCheck.data.materialId)
@@ -371,10 +608,13 @@ export async function deleteCourseMaterialAction(
     .maybeSingle<Pick<CourseMaterialRow, "id" | "file_pdf_path">>();
 
   if (!materialRow) {
-    return { ok: false, message: "Materi kuliah tidak ditemukan pada kelas ini." };
+    return {
+      ok: false,
+      message: "Materi kuliah tidak ditemukan pada kelas ini.",
+    };
   }
 
-  const { error } = await auth.supabase
+  const { error } = await auth.dataClient
     .from("course_materials")
     .delete()
     .eq("id", materialRow.id)
@@ -391,14 +631,17 @@ export async function deleteCourseMaterialAction(
     materialRow.file_pdf_path &&
     isSafePdfStoragePath(materialRow.file_pdf_path, `${idCheck.data.classId}/`)
   ) {
-    await auth.supabase.storage
+    await auth.dataClient.storage
       .from("class-materials")
       .remove([materialRow.file_pdf_path]);
   }
 
   revalidatePath(`/dosen/kelas/${idCheck.data.classId}`);
   revalidatePath(`/mahasiswa/kelas/${idCheck.data.classId}`);
-  return { ok: true, message: "Materi kuliah dan file lampiran telah dihapus." };
+  return {
+    ok: true,
+    message: "Materi kuliah dan file lampiran telah dihapus.",
+  };
 }
 
 export async function createAssignmentAction(input: {
@@ -455,17 +698,16 @@ export async function createAssignmentAction(input: {
     };
   }
 
-  const { data: cls } = await auth.supabase
+  const { data: cls } = await auth.dataClient
     .from("classes")
     .select("id")
     .eq("id", class_id)
-    .eq("lecturer_id", auth.userId)
     .maybeSingle();
 
   if (!cls) {
     return {
       ok: false,
-      message: "Anda tidak memiliki izin membuat tugas di kelas ini.",
+      message: "Ruang kelas tidak ditemukan.",
     };
   }
 
@@ -477,7 +719,7 @@ export async function createAssignmentAction(input: {
     };
   }
 
-  const { data, error } = await auth.supabase
+  const { data, error } = await auth.dataClient
     .from("assignments")
     .insert({
       id,
@@ -548,7 +790,9 @@ export async function validateSubmissionGradeAction(input: {
     awarded_points: number;
     reasoning_for_student: string;
   }>;
-}): Promise<ClassroomActionResult<SubmissionRow>> {
+}): Promise<
+  ClassroomActionResult<SubmissionRow & { validated_by_name: string }>
+> {
   const auth = await requireDosenSession();
   if (!auth.ok) return { ok: false, message: auth.error };
 
@@ -564,7 +808,7 @@ export async function validateSubmissionGradeAction(input: {
 
   const { submission_id, lecturer_note, questions } = parsed.data;
 
-  const { data: submission } = await auth.supabase
+  const { data: submission } = await auth.dataClient
     .from("submissions")
     .select("*")
     .eq("id", submission_id)
@@ -574,7 +818,7 @@ export async function validateSubmissionGradeAction(input: {
     return { ok: false, message: "Pengumpulan mahasiswa tidak ditemukan." };
   }
 
-  const { data: assignment } = await auth.supabase
+  const { data: assignment } = await auth.dataClient
     .from("assignments")
     .select("*")
     .eq("id", submission.assignment_id)
@@ -582,20 +826,6 @@ export async function validateSubmissionGradeAction(input: {
 
   if (!assignment) {
     return { ok: false, message: "Data tugas terkait tidak ditemukan." };
-  }
-
-  const { data: cls } = await auth.supabase
-    .from("classes")
-    .select("id")
-    .eq("id", assignment.class_id)
-    .eq("lecturer_id", auth.userId)
-    .maybeSingle();
-
-  if (!cls) {
-    return {
-      ok: false,
-      message: "Anda tidak memiliki izin memvalidasi nilai pada kelas ini.",
-    };
   }
 
   const weights = Array.isArray(assignment.question_weights)
@@ -657,7 +887,7 @@ export async function validateSubmissionGradeAction(input: {
     safeFeedback.reduce((acc, item) => acc + item.awarded_points, 0)
   );
 
-  const { data: updated, error: updateErr } = await auth.supabase
+  const { data: updated, error: updateErr } = await auth.dataClient
     .from("submissions")
     .update({
       status: "validated",
@@ -687,7 +917,337 @@ export async function validateSubmissionGradeAction(input: {
 
   return {
     ok: true,
-    message: `Nilai akhir (${finalScore} / ${assignment.max_score}) berhasil divalidasi dan dipublikasikan ke mahasiswa.`,
+    message: `Nilai akhir (${finalScore} / ${assignment.max_score}) berhasil divalidasi oleh ${auth.fullName} dan dipublikasikan ke mahasiswa.`,
+    data: {
+      ...updated,
+      validated_by_name: auth.fullName,
+    },
+  };
+}
+
+// ============================================================================
+// Pengelolaan Anggota Kelas & Tim Dosen Pengampu (Team Teaching)
+// ============================================================================
+
+export async function addOrJoinClassLecturerAction(input: {
+  class_id: string;
+  target_lecturer_id?: string;
+}): Promise<ClassroomActionResult<ClassTeachingLecturerItem>> {
+  const auth = await requireDosenSession();
+  if (!auth.ok) return { ok: false, message: auth.error };
+
+  const schema = z.object({
+    class_id: z.string().uuid("ID kelas tidak valid."),
+    target_lecturer_id: z.string().uuid("ID dosen tidak valid.").optional(),
+  });
+
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message:
+        parsed.error.issues[0]?.message ?? "Parameter tim dosen tidak valid.",
+    };
+  }
+
+  const targetId = parsed.data.target_lecturer_id ?? auth.userId;
+  const isSelfJoin = targetId === auth.userId;
+
+  const perm = await checkTeachingTeamOrProdiAdmin(auth, parsed.data.class_id);
+  if (!perm.exists || !perm.cls) {
+    return { ok: false, message: "Ruang kelas tidak ditemukan." };
+  }
+
+  if (!isSelfJoin && !perm.allowed) {
+    return {
+      ok: false,
+      message:
+        "Hanya anggota Tim Dosen Pengampu kelas ini atau Pengelola Prodi yang dapat menambahkan rekan dosen lain.",
+    };
+  }
+
+  const { data: targetProfile } = await auth.dataClient
+    .from("profiles")
+    .select("id, full_name, nim_nip, email, role")
+    .eq("id", targetId)
+    .maybeSingle<
+      Pick<ProfileRow, "id" | "full_name" | "nim_nip" | "email" | "role">
+    >();
+
+  if (!targetProfile || targetProfile.role !== "dosen") {
+    return {
+      ok: false,
+      message: "Akun tujuan bukan merupakan Dosen terdaftar.",
+    };
+  }
+
+  const roleLabel =
+    perm.cls.lecturer_id === targetProfile.id ? "koordinator" : "pengajar";
+
+  const { error } = await auth.dataClient.from("class_lecturers").upsert(
+    {
+      class_id: parsed.data.class_id,
+      lecturer_id: targetProfile.id,
+      role_label: roleLabel,
+    },
+    { onConflict: "class_id,lecturer_id" }
+  );
+
+  if (error) {
+    if (isMissingMigrationError(error)) {
+      return {
+        ok: false,
+        message:
+          "Tabel class_lecturers belum tersedia di Supabase. Jalankan migrasi supabase/migrations/008_team_teaching_and_class_roster.sql di SQL Editor terlebih dahulu.",
+      };
+    }
+    return {
+      ok: false,
+      message: `Gagal memperbarui tim dosen: ${error.message}`,
+    };
+  }
+
+  revalidatePath("/dosen");
+  revalidatePath("/dosen/jadwal");
+  revalidatePath(`/dosen/kelas/${parsed.data.class_id}`);
+  revalidatePath(`/mahasiswa/kelas/${parsed.data.class_id}`);
+
+  return {
+    ok: true,
+    message: isSelfJoin
+      ? `Anda (${targetProfile.full_name}) kini terdaftar dalam Tim Dosen Pengampu kelas ini.`
+      : `${targetProfile.full_name} berhasil ditambahkan ke Tim Dosen Pengampu.`,
+    data: {
+      id: targetProfile.id,
+      full_name: targetProfile.full_name,
+      nim_nip: targetProfile.nim_nip,
+      email: targetProfile.email,
+      role_label: roleLabel,
+      isPrimaryCreator: perm.cls.lecturer_id === targetProfile.id,
+      isRegisteredAccount: true,
+    },
+  };
+}
+
+export async function removeClassLecturerAction(input: {
+  class_id: string;
+  target_lecturer_id: string;
+}): Promise<ClassroomActionResult> {
+  const auth = await requireDosenSession();
+  if (!auth.ok) return { ok: false, message: auth.error };
+
+  const schema = z.object({
+    class_id: z.string().uuid("ID kelas tidak valid."),
+    target_lecturer_id: z.string().uuid("ID dosen tidak valid."),
+  });
+
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message ?? "Parameter tidak valid.",
+    };
+  }
+
+  const perm = await checkTeachingTeamOrProdiAdmin(auth, parsed.data.class_id);
+  if (!perm.exists || !perm.cls) {
+    return { ok: false, message: "Ruang kelas tidak ditemukan." };
+  }
+
+  if (perm.cls.lecturer_id === parsed.data.target_lecturer_id) {
+    return {
+      ok: false,
+      message:
+        "Dosen Koordinator pembuat kelas utama tidak dapat dihapus dari tim pengampu.",
+    };
+  }
+
+  const isSelfLeave = parsed.data.target_lecturer_id === auth.userId;
+  if (!isSelfLeave && !perm.allowed) {
+    return {
+      ok: false,
+      message:
+        "Aksi dibatasi: hanya Tim Dosen Pengampu kelas ini atau Pengelola Prodi yang dapat mengubah daftar pengajar.",
+    };
+  }
+
+  const { error } = await auth.dataClient
+    .from("class_lecturers")
+    .delete()
+    .eq("class_id", parsed.data.class_id)
+    .eq("lecturer_id", parsed.data.target_lecturer_id);
+
+  if (error) {
+    if (isMissingMigrationError(error)) {
+      return {
+        ok: false,
+        message:
+          "Tabel class_lecturers belum dimigrasi. Jalankan 008_team_teaching_and_class_roster.sql terlebih dahulu.",
+      };
+    }
+    return {
+      ok: false,
+      message: `Gagal mengeluarkan dosen dari tim pengampu: ${error.message}`,
+    };
+  }
+
+  revalidatePath("/dosen");
+  revalidatePath("/dosen/jadwal");
+  revalidatePath(`/dosen/kelas/${parsed.data.class_id}`);
+  revalidatePath(`/mahasiswa/kelas/${parsed.data.class_id}`);
+
+  return {
+    ok: true,
+    message: isSelfLeave
+      ? "Anda telah keluar dari daftar Tim Dosen Pengampu kelas ini."
+      : "Rekan dosen telah dihapus dari Tim Dosen Pengampu kelas ini.",
+  };
+}
+
+export async function removeClassStudentMemberAction(input: {
+  class_id: string;
+  student_id: string;
+}): Promise<ClassroomActionResult> {
+  const auth = await requireDosenSession();
+  if (!auth.ok) return { ok: false, message: auth.error };
+
+  const schema = z.object({
+    class_id: z.string().uuid("ID kelas tidak valid."),
+    student_id: z.string().uuid("ID mahasiswa tidak valid."),
+  });
+
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message ?? "Parameter tidak valid.",
+    };
+  }
+
+  const perm = await checkTeachingTeamOrProdiAdmin(auth, parsed.data.class_id);
+  if (!perm.exists) {
+    return { ok: false, message: "Ruang kelas tidak ditemukan." };
+  }
+  if (!perm.allowed) {
+    return {
+      ok: false,
+      message:
+        "Aksi dibatasi: hanya Tim Dosen Pengampu kelas ini atau Pengelola Prodi yang dapat mengeluarkan mahasiswa.",
+    };
+  }
+
+  const { error } = await auth.dataClient
+    .from("class_members")
+    .delete()
+    .eq("class_id", parsed.data.class_id)
+    .eq("student_id", parsed.data.student_id);
+
+  if (error) {
+    return {
+      ok: false,
+      message: `Gagal mengeluarkan mahasiswa dari kelas: ${error.message}`,
+    };
+  }
+
+  revalidatePath("/dosen");
+  revalidatePath(`/dosen/kelas/${parsed.data.class_id}`);
+  revalidatePath("/mahasiswa");
+  revalidatePath(`/mahasiswa/kelas/${parsed.data.class_id}`);
+
+  return {
+    ok: true,
+    message: "Mahasiswa berhasil dikeluarkan dari daftar anggota kelas.",
+  };
+}
+
+const LecturerExamNotesSchema = z.object({
+  exam_id: z.string().uuid("ID jadwal ujian tidak valid."),
+  exam_mode: z.enum(EXAM_MODES as [ExamMode, ...ExamMode[]], {
+    message: "Pilih sifat ujian yang valid.",
+  }),
+  notes: z
+    .string()
+    .trim()
+    .max(400, "Catatan ketentuan soal maksimal 400 karakter.")
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+});
+
+/**
+ * Seluruh Dosen di Prodi dapat melengkapi Sifat Ujian (exam_mode) dan
+ * Catatan Ketentuan Soal (notes) pada jadwal UTS/UAS resmi Prodi
+ * (tanggal, jam, dan ruangan tetap dikunci di Pengelola Prodi).
+ */
+export async function updateLecturerExamNotesAction(input: {
+  exam_id: string;
+  exam_mode: ExamMode;
+  notes?: string;
+}): Promise<ClassroomActionResult<ExamScheduleRow>> {
+  const auth = await requireDosenSession();
+  if (!auth.ok) return { ok: false, message: auth.error };
+
+  const parsed = LecturerExamNotesSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message:
+        parsed.error.issues[0]?.message ??
+        "Data sifat atau catatan ujian tidak valid.",
+    };
+  }
+
+  const { data: examRow, error: fetchErr } = await auth.dataClient
+    .from("exam_schedules")
+    .select("id, exam_type, course_code, class_parallel")
+    .eq("id", parsed.data.exam_id)
+    .maybeSingle<
+      Pick<
+        ExamScheduleRow,
+        "id" | "exam_type" | "course_code" | "class_parallel"
+      >
+    >();
+
+  if (fetchErr && isMissingMigrationError(fetchErr)) {
+    return {
+      ok: false,
+      message:
+        "Jadwal ujian resmi belum diterbitkan ke database oleh Pengelola Prodi.",
+    };
+  }
+
+  if (!examRow) {
+    return {
+      ok: false,
+      message:
+        "Jadwal ujian belum diterbitkan di database oleh Pengelola Prodi.",
+    };
+  }
+
+  const { data: updated, error } = await auth.dataClient
+    .from("exam_schedules")
+    .update({
+      exam_mode: parsed.data.exam_mode,
+      notes: parsed.data.notes,
+      updated_by: auth.userId,
+    })
+    .eq("id", examRow.id)
+    .select("*")
+    .single<ExamScheduleRow>();
+
+  if (error || !updated) {
+    return {
+      ok: false,
+      message: `Gagal memperbarui ketentuan ujian: ${error?.message ?? "Tidak diketahui"}`,
+    };
+  }
+
+  revalidatePath("/dosen/jadwal");
+  revalidatePath("/dosen/prodi");
+  revalidatePath("/mahasiswa/jadwal");
+
+  return {
+    ok: true,
+    message: `Sifat & ketentuan soal ${updated.exam_type} ${updated.course_code} (${updated.class_parallel}) berhasil disimpan.`,
     data: updated,
   };
 }

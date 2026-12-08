@@ -241,4 +241,5 @@ export const RegisterFormSchema = z.object({
     .enum(["mahasiswa", "dosen", "dosen_prodi_admin"])
     .optional(),
   useDevRoleOverride: z.boolean().optional(),
+  nextPath: z.string().optional(),
 });

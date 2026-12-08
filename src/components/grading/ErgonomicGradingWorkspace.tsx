@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { validateSubmissionGradeAction } from "@/app/dosen/actions";
 import { ResponsivePdfViewer } from "@/components/pdf/ResponsivePdfViewer";
+import { DayNightThemeSwitch } from "@/components/theme/DayNightThemeSwitch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,6 +67,7 @@ export interface GradingStudentSubmissionItem {
   studentName: string;
   studentNim: string;
   signedSubmissionUrl: string | null;
+  validatedByName?: string | null;
 }
 
 export interface NotSubmittedStudentItem {
@@ -682,7 +684,11 @@ export function ErgonomicGradingWorkspace({
       setItems((prev) =>
         prev.map((item) =>
           item.submission.id === validatedSub.id
-            ? { ...item, submission: validatedSub }
+            ? {
+                ...item,
+                submission: validatedSub,
+                validatedByName: validatedSub.validated_by_name,
+              }
             : item
         )
       );
@@ -800,41 +806,44 @@ export function ErgonomicGradingWorkspace({
   // =========================================================================
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-[#F4F7FA] text-[#111827] flex flex-col">
-        <header className="sticky top-0 z-30 flex h-12 items-center justify-between gap-3 border-b border-[#DCE4EE] bg-white px-4">
+      <div className="min-h-screen bg-[#F4F7FA] text-[#111827] flex flex-col dark:bg-[#0B1120] dark:text-[#F1F5F9]">
+        <header className="sticky top-0 z-30 flex h-12 items-center justify-between gap-3 border-b border-[#DCE4EE] bg-white px-4 dark:border-[#1E293B] dark:bg-[#111827]">
           <div className="flex items-center gap-2.5 min-w-0">
             <Link
               href={`/dosen/kelas/${cls.id}`}
               aria-label="Kembali ke Ruang Kelas"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#DCE4EE] text-[#606F86] hover:bg-[#F4F7FA] hover:text-[#111827]"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#DCE4EE] text-[#606F86] hover:bg-[#F4F7FA] hover:text-[#111827] dark:border-[#334155] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F1F5F9]"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </Link>
             <div className="flex min-w-0 items-center gap-2">
-              <h1 className="truncate text-sm font-semibold text-[#111827]">
+              <h1 className="truncate text-sm font-semibold text-[#111827] dark:text-[#F1F5F9]">
                 {assignment.title}
               </h1>
-              <span className="hidden sm:inline font-mono text-xs text-[#606F86]">
+              <span className="hidden sm:inline font-mono text-xs text-[#606F86] dark:text-[#94A3B8]">
                 · {cls.course_code} {cls.class_parallel}
               </span>
             </div>
           </div>
-          <Badge variant="code">Total {assignment.max_score} Poin</Badge>
+          <div className="flex items-center gap-2 shrink-0">
+            <Badge variant="code">Total {assignment.max_score} Poin</Badge>
+            <DayNightThemeSwitch size="sm" />
+          </div>
         </header>
 
         <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 p-4 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#DCE4EE] bg-white px-5 py-4 shadow-[0_1px_3px_rgba(17,24,39,0.03)]">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#DCE4EE] bg-white px-5 py-4 shadow-[0_1px_3px_rgba(17,24,39,0.03)] dark:border-[#1E293B] dark:bg-[#111827]">
             <div className="flex items-start gap-3">
               <Users
-                className="mt-0.5 h-5 w-5 shrink-0 text-[#0B5AA2]"
+                className="mt-0.5 h-5 w-5 shrink-0 text-[#0B5AA2] dark:text-[#38BDF8]"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
               <div className="flex flex-col gap-0.5">
-                <h2 className="text-sm font-semibold text-[#111827]">
+                <h2 className="text-sm font-semibold text-[#111827] dark:text-[#F1F5F9]">
                   Belum Ada Pengumpulan Jawaban Mahasiswa
                 </h2>
-                <p className="text-xs leading-5 text-[#606F86]">
+                <p className="text-xs leading-5 text-[#606F86] dark:text-[#94A3B8]">
                   Saat mahasiswa mengunggah file jawaban, sistem evaluasi (
                   {assignment.preferred_ai_provider.toUpperCase()}) akan
                   menyiapkan draf skor otomatis untuk Anda validasi di sini.
@@ -847,10 +856,14 @@ export function ErgonomicGradingWorkspace({
           </div>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <section className="overflow-hidden rounded-lg border border-[#DCE4EE] bg-white">
-              <div className="flex items-center justify-between border-b border-[#DCE4EE] bg-[#F4F7FA] px-4 py-2.5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827]">
-                  <FileText className="h-4 w-4 text-[#0B5AA2]" strokeWidth={1.75} aria-hidden="true" />
+            <section className="overflow-hidden rounded-lg border border-[#DCE4EE] bg-white dark:border-[#1E293B] dark:bg-[#111827]">
+              <div className="flex items-center justify-between border-b border-[#DCE4EE] bg-[#F4F7FA] px-4 py-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827] dark:text-[#F1F5F9]">
+                  <FileText
+                    className="h-4 w-4 text-[#0B5AA2] dark:text-[#38BDF8]"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                   File Soal Tugas
                 </span>
                 <Badge variant="muted">Materi Kelas</Badge>
@@ -864,17 +877,21 @@ export function ErgonomicGradingWorkspace({
                     />
                   </div>
                 ) : (
-                  <p className="py-10 text-center text-xs text-[#606F86]">
+                  <p className="py-10 text-center text-xs text-[#606F86] dark:text-[#94A3B8]">
                     Tautan pratinjau file soal belum tersedia.
                   </p>
                 )}
               </div>
             </section>
 
-            <section className="overflow-hidden rounded-lg border border-[#DCE4EE] bg-white">
-              <div className="flex items-center justify-between border-b border-[#DCE4EE] bg-[#F4F7FA] px-4 py-2.5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827]">
-                  <KeyRound className="h-4 w-4 text-[#7A5D13]" strokeWidth={1.75} aria-hidden="true" />
+            <section className="overflow-hidden rounded-lg border border-[#DCE4EE] bg-white dark:border-[#1E293B] dark:bg-[#111827]">
+              <div className="flex items-center justify-between border-b border-[#DCE4EE] bg-[#F4F7FA] px-4 py-2.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827] dark:text-[#F1F5F9]">
+                  <KeyRound
+                    className="h-4 w-4 text-[#7A5D13] dark:text-[#FBBF24]"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                   File Kunci Jawaban (Privat)
                 </span>
                 <Badge variant="gold">Privat Dosen</Badge>
@@ -888,7 +905,7 @@ export function ErgonomicGradingWorkspace({
                     />
                   </div>
                 ) : (
-                  <p className="py-10 text-center text-xs text-[#606F86]">
+                  <p className="py-10 text-center text-xs text-[#606F86] dark:text-[#94A3B8]">
                     Tautan pratinjau file kunci jawaban belum tersedia.
                   </p>
                 )}
@@ -908,15 +925,15 @@ export function ErgonomicGradingWorkspace({
       enrolledTotal > 0 ? Math.round((items.length / enrolledTotal) * 100) : 0;
 
     return (
-      <div className="animate-iee-fade-in min-h-screen w-full bg-[#F4F7FA] text-[#111827] flex flex-col">
+      <div className="animate-iee-fade-in min-h-screen w-full bg-[#F4F7FA] text-[#111827] flex flex-col dark:bg-[#0B1120] dark:text-[#F1F5F9]">
         {/* Sticky Executive Top Bar */}
-        <header className="sticky top-0 z-30 border-b border-[#DCE4EE] bg-white/95 backdrop-blur-sm shadow-sm">
+        <header className="sticky top-0 z-30 border-b border-[#DCE4EE] bg-white/95 backdrop-blur-sm shadow-sm dark:border-[#1E293B] dark:bg-[#111827]/95">
           <div className="mx-auto flex min-h-14 max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <Link
                 href={`/dosen/kelas/${cls.id}`}
                 aria-label="Kembali ke Ruang Kelas"
-                className="group inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#DCE4EE] text-[#334155] transition-all duration-150 hover:bg-[#EEF2F7] hover:text-[#0B5AA2] active:scale-95"
+                className="group inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#DCE4EE] text-[#334155] transition-all duration-150 hover:bg-[#EEF2F7] hover:text-[#0B5AA2] active:scale-95 dark:border-[#334155] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B] dark:hover:text-[#38BDF8]"
               >
                 <ArrowLeft
                   className="h-[18px] w-[18px] transition-transform duration-150 group-hover:-translate-x-0.5"
@@ -926,14 +943,14 @@ export function ErgonomicGradingWorkspace({
               </Link>
               <div className="flex min-w-0 flex-col">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="truncate text-[15px] sm:text-[17px] font-bold tracking-tight text-[#111827]">
+                  <h1 className="truncate text-[15px] sm:text-[17px] font-bold tracking-tight text-[#111827] dark:text-[#F1F5F9]">
                     {assignment.title}
                   </h1>
-                  <span className="shrink-0 rounded-[6px] bg-[#EAF4FB] px-2 py-0.5 font-mono text-xs font-semibold text-[#0B5AA2]">
+                  <span className="shrink-0 rounded-[6px] bg-[#EAF4FB] px-2 py-0.5 font-mono text-xs font-semibold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]">
                     {cls.course_code} • Kelas {cls.class_parallel}
                   </span>
                 </div>
-                <span className="text-xs text-[#606F86]">
+                <span className="text-xs text-[#606F86] dark:text-[#94A3B8]">
                   Daftar Pengumpulan Mahasiswa •{" "}
                   <span className="font-mono tabular-nums">
                     {assignment.question_weights.length} Soal (
@@ -966,7 +983,7 @@ export function ErgonomicGradingWorkspace({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="border-[#C9A236]/50 bg-[#FDF8E8]/50 text-[#7A5D13] hover:bg-[#FDF8E8]"
+                  className="border-[#C9A236]/50 bg-[#FDF8E8]/50 text-[#7A5D13] hover:bg-[#FDF8E8] dark:border-[#FBBF24]/45 dark:bg-[#2A2210]/70 dark:text-[#FBBF24] dark:hover:bg-[#2A2210]"
                   onClick={() =>
                     setRosterPreviewModal({
                       title: `Kunci Jawaban Privat — ${assignment.title}`,
@@ -979,58 +996,63 @@ export function ErgonomicGradingWorkspace({
                   <span>Kunci Privat</span>
                 </Button>
               )}
+              <DayNightThemeSwitch size="sm" />
             </div>
           </div>
         </header>
 
         <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
           {/* 4-Column Summary Metadata Strip */}
-          <section className="grid grid-cols-2 divide-y divide-[#DCE4EE] overflow-hidden rounded-xl border border-[#DCE4EE] bg-white shadow-sm lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+          <section className="grid grid-cols-2 divide-y divide-[#DCE4EE] overflow-hidden rounded-xl border border-[#DCE4EE] bg-white shadow-sm lg:grid-cols-4 lg:divide-x lg:divide-y-0 dark:divide-[#1E293B] dark:border-[#1E293B] dark:bg-[#111827]">
             <div className="flex flex-col gap-0.5 px-5 py-4">
-              <span className="text-xs font-medium text-[#606F86]">
+              <span className="text-xs font-medium text-[#606F86] dark:text-[#94A3B8]">
                 Mengumpulkan
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="font-mono text-xl font-bold tabular-nums text-[#111827]">
+                <span className="font-mono text-xl font-bold tabular-nums text-[#111827] dark:text-[#F1F5F9]">
                   {items.length} / {enrolledTotal}
                 </span>
-                <span className="font-mono text-xs tabular-nums text-[#606F86]">
+                <span className="font-mono text-xs tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                   ({submissionPct}%)
                 </span>
               </div>
             </div>
 
             <div className="flex flex-col gap-0.5 px-5 py-4">
-              <span className="text-xs font-medium text-[#606F86]">
+              <span className="text-xs font-medium text-[#606F86] dark:text-[#94A3B8]">
                 Draf AI Siap Validasi
               </span>
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[#3288C8]" />
-                <span className="font-mono text-xl font-bold tabular-nums text-[#0B5AA2]">
+                <span className="h-2 w-2 rounded-full bg-[#3288C8] dark:bg-[#38BDF8]" />
+                <span className="font-mono text-xl font-bold tabular-nums text-[#0B5AA2] dark:text-[#38BDF8]">
                   {aiReadyCount}
                 </span>
-                <span className="text-xs text-[#606F86]">Mahasiswa</span>
+                <span className="text-xs text-[#606F86] dark:text-[#94A3B8]">
+                  Mahasiswa
+                </span>
               </div>
             </div>
 
             <div className="flex flex-col gap-0.5 px-5 py-4">
-              <span className="text-xs font-medium text-[#606F86]">
+              <span className="text-xs font-medium text-[#606F86] dark:text-[#94A3B8]">
                 Telah Divalidasi
               </span>
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[#059669]" />
-                <span className="font-mono text-xl font-bold tabular-nums text-[#065F46]">
+                <span className="h-2 w-2 rounded-full bg-[#059669] dark:bg-[#34D399]" />
+                <span className="font-mono text-xl font-bold tabular-nums text-[#065F46] dark:text-[#34D399]">
                   {validatedCount}
                 </span>
-                <span className="text-xs text-[#606F86]">Dipublikasikan</span>
+                <span className="text-xs text-[#606F86] dark:text-[#94A3B8]">
+                  Dipublikasikan
+                </span>
               </div>
             </div>
 
             <div className="flex flex-col gap-0.5 px-5 py-4">
-              <span className="text-xs font-medium text-[#606F86]">
+              <span className="text-xs font-medium text-[#606F86] dark:text-[#94A3B8]">
                 Rata-rata Skor (AI / Final)
               </span>
-              <span className="font-mono text-xl font-bold tabular-nums text-[#111827]">
+              <span className="font-mono text-xl font-bold tabular-nums text-[#111827] dark:text-[#F1F5F9]">
                 {averageDisplayScore !== null
                   ? `${averageDisplayScore} / ${assignment.max_score}`
                   : "—"}
@@ -1039,14 +1061,14 @@ export function ErgonomicGradingWorkspace({
           </section>
 
           {/* Unified Roster Filter & Submission Table */}
-          <section className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white shadow-sm">
+          <section className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white shadow-sm dark:border-[#1E293B] dark:bg-[#111827]">
             {/* Search & Status Filter Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE4EE] bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE4EE] bg-white p-4 dark:border-[#1E293B] dark:bg-[#111827]">
               <div className="relative flex w-full items-center sm:max-w-xs">
                 <Search
                   aria-hidden="true"
                   strokeWidth={1.75}
-                  className="pointer-events-none absolute left-3 h-4 w-4 text-[#606F86]"
+                  className="pointer-events-none absolute left-3 h-4 w-4 text-[#606F86] dark:text-[#94A3B8]"
                 />
                 <input
                   type="search"
@@ -1054,7 +1076,7 @@ export function ErgonomicGradingWorkspace({
                   onChange={(e) => setRosterSearch(e.target.value)}
                   placeholder="Cari nama atau NIM mahasiswa..."
                   aria-label="Cari nama atau NIM mahasiswa"
-                  className="min-h-10 w-full rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] pl-9 pr-3 py-1.5 text-sm text-[#111827] placeholder:text-[#606F86] transition-colors focus:border-[#3288C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20"
+                  className="min-h-10 w-full rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] pl-9 pr-3 py-1.5 text-sm text-[#111827] placeholder:text-[#606F86] transition-colors focus:border-[#3288C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] dark:focus:border-[#38BDF8] dark:focus:bg-[#162032]"
                 />
               </div>
 
@@ -1091,8 +1113,8 @@ export function ErgonomicGradingWorkspace({
                     className={cn(
                       "min-h-8 cursor-pointer rounded-[6px] border px-3 text-xs font-semibold transition-colors",
                       rosterFilter === tab.key
-                        ? "border-[#3288C8] bg-[#EAF4FB] text-[#0B5AA2]"
-                        : "border-[#DCE4EE] bg-white text-[#334155] hover:bg-[#EEF2F7]"
+                        ? "border-[#3288C8] bg-[#EAF4FB] text-[#0B5AA2] dark:border-[#38BDF8]/55 dark:bg-[#0F2942] dark:text-[#38BDF8]"
+                        : "border-[#DCE4EE] bg-white text-[#334155] hover:bg-[#EEF2F7] dark:border-[#334155] dark:bg-[#162032] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
                     )}
                   >
                     {tab.label}
@@ -1103,7 +1125,7 @@ export function ErgonomicGradingWorkspace({
 
             {filteredSubmittedItems.length === 0 &&
             filteredMissingStudents.length === 0 ? (
-              <div className="px-6 py-12 text-center text-sm text-[#606F86]">
+              <div className="px-6 py-12 text-center text-sm text-[#606F86] dark:text-[#94A3B8]">
                 Tidak ada mahasiswa yang cocok dengan filter pencarian.
               </div>
             ) : (
@@ -1112,28 +1134,28 @@ export function ErgonomicGradingWorkspace({
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full border-collapse text-left">
                     <thead>
-                      <tr className="border-b border-[#DCE4EE] bg-[#F4F7FA]">
-                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86]">
+                      <tr className="border-b border-[#DCE4EE] bg-[#F4F7FA] dark:border-[#1E293B] dark:bg-[#0F172A]">
+                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           Mahasiswa
                         </th>
-                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86]">
+                        <th className="py-3 px-5 text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           Waktu Kumpul &amp; File
                         </th>
-                        <th className="py-3 px-4 text-xs font-semibold text-[#606F86]">
+                        <th className="py-3 px-4 text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           Status Evaluasi
                         </th>
-                        <th className="py-3 px-4 text-right text-xs font-semibold text-[#606F86]">
+                        <th className="py-3 px-4 text-right text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           Skor AI
                         </th>
-                        <th className="py-3 px-4 text-right text-xs font-semibold text-[#606F86]">
+                        <th className="py-3 px-4 text-right text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           Nilai Final
                         </th>
-                        <th className="py-3 px-5 text-right text-xs font-semibold text-[#606F86]">
+                        <th className="py-3 px-5 text-right text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                           Tindakan
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#DCE4EE] text-sm">
+                    <tbody className="divide-y divide-[#DCE4EE] text-sm dark:divide-[#1E293B]">
                       {filteredSubmittedItems.map((item) => {
                         const sub = item.submission;
                         const pill = getSubmissionStatusPill(sub.status);
@@ -1145,7 +1167,7 @@ export function ErgonomicGradingWorkspace({
                         return (
                           <tr
                             key={sub.id}
-                            className="transition-colors duration-state-change hover:bg-[#F4F7FA]/65"
+                            className="transition-colors duration-state-change hover:bg-[#F4F7FA]/65 dark:hover:bg-[#162032]/85"
                           >
                             <td className="py-4 px-5">
                               <div className="flex items-center gap-3">
@@ -1153,10 +1175,10 @@ export function ErgonomicGradingWorkspace({
                                   {getStudentInitials(item.studentName)}
                                 </span>
                                 <div className="flex min-w-0 flex-col">
-                                  <span className="truncate font-semibold text-[#111827]">
+                                  <span className="truncate font-semibold text-[#111827] dark:text-[#F1F5F9]">
                                     {item.studentName}
                                   </span>
-                                  <span className="font-mono text-xs tabular-nums text-[#606F86]">
+                                  <span className="font-mono text-xs tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                                     NIM {item.studentNim}
                                   </span>
                                 </div>
@@ -1166,7 +1188,7 @@ export function ErgonomicGradingWorkspace({
                             <td className="py-4 px-5">
                               <div className="flex flex-col gap-1">
                                 <div className="flex items-center gap-2">
-                                  <span className="font-mono text-xs tabular-nums text-[#111827]">
+                                  <span className="font-mono text-xs tabular-nums text-[#111827] dark:text-[#F1F5F9]">
                                     {formatSubmittedWib(sub.submitted_at)}
                                   </span>
                                   {sub.is_late ? (
@@ -1175,7 +1197,7 @@ export function ErgonomicGradingWorkspace({
                                     <Badge variant="success">Tepat Waktu</Badge>
                                   )}
                                 </div>
-                                <span className="font-mono text-[11px] tabular-nums text-[#606F86]">
+                                <span className="font-mono text-[11px] tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                                   {sub.pdf_page_count} Halaman
                                   {formatCompactBytes(sub.file_size_bytes)
                                     ? ` • ${formatCompactBytes(sub.file_size_bytes)}`
@@ -1193,8 +1215,13 @@ export function ErgonomicGradingWorkspace({
                                   {pill.label}
                                 </Badge>
                                 {sub.ai_model_name && (
-                                  <span className="font-mono text-[11px] text-[#606F86]">
+                                  <span className="font-mono text-[11px] text-[#606F86] dark:text-[#94A3B8]">
                                     {sub.ai_model_name}
+                                  </span>
+                                )}
+                                {isValidated && item.validatedByName && (
+                                  <span className="text-[11px] text-[#065F46] dark:text-[#6EE7B7]">
+                                    Oleh: {item.validatedByName}
                                   </span>
                                 )}
                               </div>
@@ -1202,14 +1229,14 @@ export function ErgonomicGradingWorkspace({
 
                             <td className="py-4 px-4 text-right">
                               {hasAiScore ? (
-                                <span className="inline-flex items-baseline gap-1 font-mono text-base font-bold tabular-nums text-[#0B5AA2]">
+                                <span className="inline-flex items-baseline gap-1 font-mono text-base font-bold tabular-nums text-[#0B5AA2] dark:text-[#38BDF8]">
                                   <span>{sub.ai_score}</span>
-                                  <span className="text-xs font-normal text-[#606F86]">
+                                  <span className="text-xs font-normal text-[#606F86] dark:text-[#94A3B8]">
                                     / {assignment.max_score}
                                   </span>
                                 </span>
                               ) : (
-                                <span className="font-mono text-xs text-[#606F86]">
+                                <span className="font-mono text-xs text-[#606F86] dark:text-[#94A3B8]">
                                   —
                                 </span>
                               )}
@@ -1217,14 +1244,14 @@ export function ErgonomicGradingWorkspace({
 
                             <td className="py-4 px-4 text-right">
                               {isValidated && sub.final_score !== null ? (
-                                <span className="inline-flex items-baseline gap-1 rounded-[6px] bg-[#ECFDF5] px-2.5 py-1 font-mono text-sm font-bold tabular-nums text-[#065F46]">
+                                <span className="inline-flex items-baseline gap-1 rounded-[6px] bg-[#ECFDF5] px-2.5 py-1 font-mono text-sm font-bold tabular-nums text-[#065F46] dark:bg-[#0A2920] dark:text-[#34D399]">
                                   <span>{sub.final_score}</span>
-                                  <span className="text-xs font-normal text-[#065F46]/80">
+                                  <span className="text-xs font-normal text-[#065F46]/80 dark:text-[#6EE7B7]/80">
                                     / {assignment.max_score}
                                   </span>
                                 </span>
                               ) : (
-                                <span className="font-mono text-xs text-[#606F86]">
+                                <span className="font-mono text-xs text-[#606F86] dark:text-[#94A3B8]">
                                   Belum dipublikasi
                                 </span>
                               )}
@@ -1261,24 +1288,24 @@ export function ErgonomicGradingWorkspace({
                       {filteredMissingStudents.map((stu) => (
                         <tr
                           key={stu.studentId}
-                          className="bg-[#F4F7FA]/35 text-[#606F86]"
+                          className="bg-[#F4F7FA]/35 text-[#606F86] dark:bg-[#0F172A]/60 dark:text-[#94A3B8]"
                         >
                           <td className="py-3.5 px-5">
                             <div className="flex items-center gap-3">
-                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF2F7] text-xs font-bold text-[#606F86]">
+                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF2F7] text-xs font-bold text-[#606F86] dark:bg-[#1E293B] dark:text-[#94A3B8]">
                                 {getStudentInitials(stu.studentName)}
                               </span>
                               <div className="flex min-w-0 flex-col">
-                                <span className="truncate font-medium text-[#334155]">
+                                <span className="truncate font-medium text-[#334155] dark:text-[#CBD5E1]">
                                   {stu.studentName}
                                 </span>
-                                <span className="font-mono text-xs tabular-nums text-[#606F86]">
+                                <span className="font-mono text-xs tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                                   NIM {stu.studentNim}
                                 </span>
                               </div>
                             </div>
                           </td>
-                          <td className="py-3.5 px-5 text-xs text-[#606F86]">
+                          <td className="py-3.5 px-5 text-xs text-[#606F86] dark:text-[#94A3B8]">
                             Belum mengunggah file jawaban
                           </td>
                           <td className="py-3.5 px-4">
@@ -1290,7 +1317,7 @@ export function ErgonomicGradingWorkspace({
                           <td className="py-3.5 px-4 text-right font-mono text-xs">
                             —
                           </td>
-                          <td className="py-3.5 px-5 text-right text-xs text-[#606F86]">
+                          <td className="py-3.5 px-5 text-right text-xs text-[#606F86] dark:text-[#94A3B8]">
                             Menunggu file
                           </td>
                         </tr>
@@ -1300,7 +1327,7 @@ export function ErgonomicGradingWorkspace({
                 </div>
 
                 {/* Mobile Compact Student Cards */}
-                <div className="divide-y divide-[#DCE4EE] md:hidden">
+                <div className="divide-y divide-[#DCE4EE] md:hidden dark:divide-[#1E293B]">
                   {filteredSubmittedItems.map((item) => {
                     const sub = item.submission;
                     const pill = getSubmissionStatusPill(sub.status);
@@ -1317,10 +1344,10 @@ export function ErgonomicGradingWorkspace({
                               {getStudentInitials(item.studentName)}
                             </span>
                             <div className="flex min-w-0 flex-col">
-                              <span className="truncate text-sm font-semibold text-[#111827]">
+                              <span className="truncate text-sm font-semibold text-[#111827] dark:text-[#F1F5F9]">
                                 {item.studentName}
                               </span>
-                              <span className="font-mono text-xs tabular-nums text-[#606F86]">
+                              <span className="font-mono text-xs tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                                 {item.studentNim} • {sub.pdf_page_count} Hal
                               </span>
                             </div>
@@ -1334,22 +1361,22 @@ export function ErgonomicGradingWorkspace({
                           </Badge>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] px-3 py-2">
+                        <div className="grid grid-cols-2 gap-2 rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] px-3 py-2 dark:border-[#334155] dark:bg-[#0F172A]">
                           <div className="flex flex-col">
-                            <span className="text-[11px] text-[#606F86]">
+                            <span className="text-[11px] text-[#606F86] dark:text-[#94A3B8]">
                               Skor AI
                             </span>
-                            <span className="font-mono text-sm font-bold tabular-nums text-[#0B5AA2]">
+                            <span className="font-mono text-sm font-bold tabular-nums text-[#0B5AA2] dark:text-[#38BDF8]">
                               {hasAiScore
                                 ? `${sub.ai_score} / ${assignment.max_score}`
                                 : "—"}
                             </span>
                           </div>
                           <div className="flex flex-col">
-                            <span className="text-[11px] text-[#606F86]">
+                            <span className="text-[11px] text-[#606F86] dark:text-[#94A3B8]">
                               Nilai Final
                             </span>
-                            <span className="font-mono text-sm font-bold tabular-nums text-[#065F46]">
+                            <span className="font-mono text-sm font-bold tabular-nums text-[#065F46] dark:text-[#34D399]">
                               {isValidated && sub.final_score !== null
                                 ? `${sub.final_score} / ${assignment.max_score}`
                                 : "Belum valid"}
@@ -1380,13 +1407,13 @@ export function ErgonomicGradingWorkspace({
                   {filteredMissingStudents.map((stu) => (
                     <article
                       key={stu.studentId}
-                      className="flex items-center justify-between gap-3 bg-[#F4F7FA]/45 p-4"
+                      className="flex items-center justify-between gap-3 bg-[#F4F7FA]/45 p-4 dark:bg-[#0F172A]/60"
                     >
                       <div className="flex min-w-0 flex-col">
-                        <span className="truncate text-sm font-medium text-[#334155]">
+                        <span className="truncate text-sm font-medium text-[#334155] dark:text-[#CBD5E1]">
                           {stu.studentName}
                         </span>
-                        <span className="font-mono text-xs tabular-nums text-[#606F86]">
+                        <span className="font-mono text-xs tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                           NIM {stu.studentNim}
                         </span>
                       </div>
@@ -1409,7 +1436,7 @@ export function ErgonomicGradingWorkspace({
           <DialogContent className="h-[92dvh] w-[calc(100vw-1rem)] max-w-5xl p-0 sm:h-[88vh] sm:w-[92vw]">
             {rosterPreviewModal && (
               <>
-                <DialogHeader className="shrink-0 bg-white">
+                <DialogHeader className="shrink-0 bg-white dark:bg-[#111827]">
                   <DialogTitle className="line-clamp-2">
                     {rosterPreviewModal.title}
                   </DialogTitle>
@@ -1417,7 +1444,7 @@ export function ErgonomicGradingWorkspace({
                     {rosterPreviewModal.subtitle}
                   </DialogDescription>
                 </DialogHeader>
-                <div className="min-h-0 flex-1 bg-[#E4ECF4] p-3">
+                <div className="min-h-0 flex-1 bg-[#E4ECF4] p-3 dark:bg-[#0B1120]">
                   <ResponsivePdfViewer
                     fileUrl={rosterPreviewModal.url}
                     title={rosterPreviewModal.title}
@@ -1448,16 +1475,16 @@ export function ErgonomicGradingWorkspace({
     >
       {/* Inline Status / Feedback Alert */}
       {banner && (
-        <div className="border-b border-[#DCE4EE] px-4 py-2.5">
+        <div className="border-b border-[#DCE4EE] px-4 py-2.5 dark:border-[#1E293B]">
           <div
             role={banner.type === "error" ? "alert" : "status"}
             className={cn(
               "flex items-start gap-2 rounded-md border px-3 py-2 text-xs leading-5",
               banner.type === "error"
-                ? "animate-iee-shake border-[#C81E1E]/30 bg-[#FEF2F2] text-[#C81E1E]"
+                ? "animate-iee-shake border-[#C81E1E]/30 bg-[#FEF2F2] text-[#C81E1E] dark:border-[#F87171]/35 dark:bg-[#2C1215] dark:text-[#FCA5A5]"
                 : banner.type === "success"
-                  ? "animate-iee-fade-up border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]"
-                  : "animate-iee-fade-in border-[#3288C8]/30 bg-[#EAF4FB] text-[#0B5AA2]"
+                  ? "animate-iee-fade-up border-[#059669]/30 bg-[#ECFDF5] text-[#065F46] dark:border-[#34D399]/35 dark:bg-[#0A2920] dark:text-[#6EE7B7]"
+                  : "animate-iee-fade-in border-[#3288C8]/30 bg-[#EAF4FB] text-[#0B5AA2] dark:border-[#38BDF8]/35 dark:bg-[#0F2942] dark:text-[#7DD3FC]"
             )}
           >
             {banner.type === "error" ? (
@@ -1484,10 +1511,10 @@ export function ErgonomicGradingWorkspace({
       )}
 
       {/* Stitch D5: AI Summary Diagnostic Card */}
-      <div className="flex flex-col gap-2.5 border-b border-[#DCE4EE] bg-[#EAF4FB]/30 p-5">
+      <div className="flex flex-col gap-2.5 border-b border-[#DCE4EE] bg-[#EAF4FB]/30 p-5 dark:border-[#1E293B] dark:bg-[#0F2942]/45">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#EAF4FB] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#0B5AA2]">
+            <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#EAF4FB] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]">
               <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span>{formatProviderLabel(activeSubmission)}</span>
             </span>
@@ -1517,12 +1544,14 @@ export function ErgonomicGradingWorkspace({
         {/* Mobile Model Switcher */}
         {isMobileView && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-[#606F86]">Model 9Router:</span>
+            <span className="text-[11px] text-[#606F86] dark:text-[#94A3B8]">
+              Model 9Router:
+            </span>
             <button
               type="button"
               disabled={isRegrading}
               onClick={() => void handleTriggerRegrade("gemini")}
-              className="h-8 cursor-pointer rounded border border-[#DCE4EE] bg-white px-2 font-mono text-[11px] text-[#334155] hover:border-[#3288C8] hover:text-[#0B5AA2] disabled:opacity-50"
+              className="h-8 cursor-pointer rounded border border-[#DCE4EE] bg-white px-2 font-mono text-[11px] text-[#334155] hover:border-[#3288C8] hover:text-[#0B5AA2] disabled:opacity-50 dark:border-[#334155] dark:bg-[#162032] dark:text-[#CBD5E1] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8]"
             >
               Gemini Vision
             </button>
@@ -1530,7 +1559,7 @@ export function ErgonomicGradingWorkspace({
               type="button"
               disabled={isRegrading}
               onClick={() => void handleTriggerRegrade("openai")}
-              className="h-8 cursor-pointer rounded border border-[#DCE4EE] bg-white px-2 font-mono text-[11px] text-[#334155] hover:border-[#3288C8] hover:text-[#0B5AA2] disabled:opacity-50"
+              className="h-8 cursor-pointer rounded border border-[#DCE4EE] bg-white px-2 font-mono text-[11px] text-[#334155] hover:border-[#3288C8] hover:text-[#0B5AA2] disabled:opacity-50 dark:border-[#334155] dark:bg-[#162032] dark:text-[#CBD5E1] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8]"
             >
               GPT Vision
             </button>
@@ -1538,11 +1567,11 @@ export function ErgonomicGradingWorkspace({
         )}
 
         {activeAiBreakdown?.lecturer_summary ? (
-          <p className="text-xs leading-5 text-[#334155]">
+          <p className="text-xs leading-5 text-[#334155] dark:text-[#CBD5E1]">
             {activeAiBreakdown.lecturer_summary}
           </p>
         ) : activeSubmission.status === "grading" ? (
-          <p className="flex items-center gap-2 text-xs text-[#0B5AA2]">
+          <p className="flex items-center gap-2 text-xs text-[#0B5AA2] dark:text-[#38BDF8]">
             <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" aria-hidden="true" />
             <span>
               Evaluasi otomatis sedang diproses di latar belakang via 9Router
@@ -1550,9 +1579,11 @@ export function ErgonomicGradingWorkspace({
             </span>
           </p>
         ) : (
-          <p className="text-xs leading-5 text-[#606F86]">
+          <p className="text-xs leading-5 text-[#606F86] dark:text-[#94A3B8]">
             Belum ada draf ringkasan otomatis. Klik{" "}
-            <span className="font-medium text-[#111827]">Analisis Ulang</span>{" "}
+            <span className="font-medium text-[#111827] dark:text-[#F1F5F9]">
+              Analisis Ulang
+            </span>{" "}
             atau masukkan skor manual per nomor soal di bawah ini.
           </p>
         )}
@@ -1566,7 +1597,7 @@ export function ErgonomicGradingWorkspace({
           activeSubmission.ai_error_message) && (
           <div
             role="alert"
-            className="mt-1 flex flex-col gap-2 rounded-md border border-[#C81E1E]/30 bg-[#FEF2F2] px-3 py-2.5 text-xs text-[#C81E1E]"
+            className="mt-1 flex flex-col gap-2 rounded-md border border-[#C81E1E]/30 bg-[#FEF2F2] px-3 py-2.5 text-xs text-[#C81E1E] dark:border-[#F87171]/35 dark:bg-[#2C1215] dark:text-[#FCA5A5]"
           >
             <div className="flex items-start gap-2">
               <AlertCircle
@@ -1604,7 +1635,7 @@ export function ErgonomicGradingWorkspace({
       </div>
 
       {/* Flat Divide-Y Rubric Rows (Zero Stacked Cards — Gradescope/Linear standard) */}
-      <div className="divide-y divide-[#DCE4EE] bg-white">
+      <div className="divide-y divide-[#DCE4EE] bg-white dark:divide-[#1E293B] dark:bg-[#111827]">
         {activeDraft.questions.map((question) => {
           const qClarity = getClarityBadgeProps(question.clarity_flag);
           const inputId = `${isMobileView ? "m3" : "d5"}-score-${activeSubmission.id}-${question.question_number}`;
@@ -1619,7 +1650,7 @@ export function ErgonomicGradingWorkspace({
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[15px] font-semibold text-[#111827]">
+                    <span className="text-[15px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                       Soal {question.question_number}
                     </span>
                     {question.clarity_flag && (
@@ -1629,7 +1660,7 @@ export function ErgonomicGradingWorkspace({
                     )}
                   </div>
                   {question.topic && (
-                    <span className="text-xs font-medium text-[#606F86]">
+                    <span className="text-xs font-medium text-[#606F86] dark:text-[#94A3B8]">
                       {question.topic}
                     </span>
                   )}
@@ -1644,7 +1675,7 @@ export function ErgonomicGradingWorkspace({
                       adjustQuestionScore(question.question_number, -1)
                     }
                     className={cn(
-                      "flex cursor-pointer items-center justify-center rounded-lg border border-[#DCE4EE] bg-white font-mono text-sm font-bold text-[#334155] transition-all duration-150 hover:border-[#CBD5E1] hover:bg-[#EEF2F7] active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20",
+                      "flex cursor-pointer items-center justify-center rounded-lg border border-[#DCE4EE] bg-white font-mono text-sm font-bold text-[#334155] transition-all duration-150 hover:border-[#CBD5E1] hover:bg-[#EEF2F7] active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20 dark:border-[#334155] dark:bg-[#162032] dark:text-[#E2E8F0] dark:hover:border-[#475569] dark:hover:bg-[#1E293B]",
                       isMobileView ? "h-11 w-11 text-base" : "h-8 w-8"
                     )}
                   >
@@ -1665,11 +1696,11 @@ export function ErgonomicGradingWorkspace({
                       updateQuestionScore(question.question_number, parsed);
                     }}
                     className={cn(
-                      "rounded-lg border border-[#CBD5E1] bg-white text-center font-mono text-sm font-bold tabular-nums text-[#111827] transition-[border-color,box-shadow] duration-150 focus:border-[#3288C8] focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20",
+                      "rounded-lg border border-[#CBD5E1] bg-white text-center font-mono text-sm font-bold tabular-nums text-[#111827] transition-[border-color,box-shadow] duration-150 focus:border-[#3288C8] focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F1F5F9] dark:focus:border-[#38BDF8]",
                       isMobileView ? "h-11 w-14" : "h-8 w-14"
                     )}
                   />
-                  <span className="font-mono text-xs tabular-nums text-[#606F86]">
+                  <span className="font-mono text-xs tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                     / {question.max_points}
                   </span>
                   <button
@@ -1679,7 +1710,7 @@ export function ErgonomicGradingWorkspace({
                       adjustQuestionScore(question.question_number, 1)
                     }
                     className={cn(
-                      "flex cursor-pointer items-center justify-center rounded-lg border border-[#DCE4EE] bg-white font-mono text-sm font-bold text-[#334155] transition-all duration-150 hover:border-[#CBD5E1] hover:bg-[#EEF2F7] active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20",
+                      "flex cursor-pointer items-center justify-center rounded-lg border border-[#DCE4EE] bg-white font-mono text-sm font-bold text-[#334155] transition-all duration-150 hover:border-[#CBD5E1] hover:bg-[#EEF2F7] active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3288C8]/20 dark:border-[#334155] dark:bg-[#162032] dark:text-[#E2E8F0] dark:hover:border-[#475569] dark:hover:bg-[#1E293B]",
                       isMobileView ? "h-11 w-11 text-base" : "h-8 w-8"
                     )}
                   >
@@ -1696,7 +1727,7 @@ export function ErgonomicGradingWorkspace({
 
               {/* Editable Student Reasoning */}
               <label htmlFor={reasonId} className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold text-[#606F86]">
+                <span className="text-xs font-semibold text-[#606F86] dark:text-[#94A3B8]">
                   Alasan Penilaian untuk Mahasiswa
                 </span>
                 <textarea
@@ -1710,19 +1741,19 @@ export function ErgonomicGradingWorkspace({
                     )
                   }
                   placeholder="Tuliskan umpan balik edukatif tanpa menyalin mentah kunci jawaban..."
-                  className="w-full rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] px-3 py-2 text-[13px] leading-relaxed text-[#111827] transition-colors hover:border-[#CBD5E1] focus:border-[#3288C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20"
+                  className="w-full rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] px-3 py-2 text-[13px] leading-relaxed text-[#111827] transition-colors hover:border-[#CBD5E1] focus:border-[#3288C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F1F5F9] dark:hover:border-[#475569] dark:focus:border-[#38BDF8] dark:focus:bg-[#162032]"
                 />
               </label>
 
               {/* Stitch D5: Quiet Bordered Internal Lecturer Note (Private) */}
-              <div className="flex items-start gap-2 rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] px-3 py-2 text-xs leading-5 text-[#334155]">
+              <div className="flex items-start gap-2 rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] px-3 py-2 text-xs leading-5 text-[#334155] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#CBD5E1]">
                 <FilePenLine
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#0B5AA2]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#0B5AA2] dark:text-[#38BDF8]"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
                 <span>
-                  <strong className="font-semibold text-[#111827]">
+                  <strong className="font-semibold text-[#111827] dark:text-[#F1F5F9]">
                     Catatan Dosen:
                   </strong>{" "}
                   {question.internal_note_for_lecturer}
@@ -1736,7 +1767,7 @@ export function ErgonomicGradingWorkspace({
         <section className="flex flex-col gap-1.5 px-4 py-4">
           <label
             htmlFor={`${isMobileView ? "m3" : "d5"}-lecturer-note-${activeSubmission.id}`}
-            className="text-xs font-medium text-[#334155]"
+            className="text-xs font-medium text-[#334155] dark:text-[#CBD5E1]"
           >
             Catatan Umum Dosen (Opsional — tampil di rapor mahasiswa)
           </label>
@@ -1746,7 +1777,7 @@ export function ErgonomicGradingWorkspace({
             value={activeDraft.lecturerNote}
             onChange={(e) => updateLecturerNote(e.target.value)}
             placeholder="Contoh: Formulasi model sudah rapi, tingkatkan ketelitian pada iterasi pivot kedua."
-            className="w-full rounded-md border border-[#CBD5E1] bg-[#F4F7FA]/50 px-2.5 py-2 text-[13px] leading-relaxed text-[#111827] placeholder:text-[#606F86]/75 focus:border-[#3288C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20"
+            className="w-full rounded-md border border-[#CBD5E1] bg-[#F4F7FA]/50 px-2.5 py-2 text-[13px] leading-relaxed text-[#111827] placeholder:text-[#606F86]/75 focus:border-[#3288C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3288C8]/20 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] dark:focus:border-[#38BDF8] dark:focus:bg-[#162032]"
           />
         </section>
       </div>
@@ -1779,16 +1810,16 @@ export function ErgonomicGradingWorkspace({
   // =========================================================================
   if (isDesktopLg) {
     return (
-      <div className="animate-iee-fade-in hidden lg:flex h-dvh w-full bg-[#F4F7FA] text-[#111827] flex-col overflow-hidden">
+      <div className="animate-iee-fade-in hidden lg:flex h-dvh w-full bg-[#F4F7FA] text-[#111827] flex-col overflow-hidden dark:bg-[#0B1120] dark:text-[#F1F5F9]">
         {/* Stitch D5: Sticky Precision Top Bar (h-14) */}
-        <header className="z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-[#DCE4EE] bg-white px-5 shadow-sm">
+        <header className="z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-[#DCE4EE] bg-white px-5 shadow-sm dark:border-[#1E293B] dark:bg-[#111827]">
           {/* Left: Back to Roster + Assignment Context */}
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               type="button"
               onClick={returnToRoster}
               aria-label="Kembali ke Daftar Mahasiswa"
-              className="group inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-white px-2.5 text-xs font-semibold text-[#334155] transition-all duration-150 hover:bg-[#EEF2F7] hover:text-[#0B5AA2] active:scale-[0.97]"
+              className="group inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-white px-2.5 text-xs font-semibold text-[#334155] transition-all duration-150 hover:bg-[#EEF2F7] hover:text-[#0B5AA2] active:scale-[0.97] dark:border-[#334155] dark:bg-[#162032] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B] dark:hover:text-[#38BDF8]"
             >
               <ArrowLeft
                 className="h-4 w-4 transition-transform duration-150 group-hover:-translate-x-0.5"
@@ -1798,23 +1829,23 @@ export function ErgonomicGradingWorkspace({
               <span className="hidden xl:inline">Daftar Mahasiswa</span>
             </button>
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="truncate text-[15px] font-bold text-[#111827]">
+              <span className="truncate text-[15px] font-bold text-[#111827] dark:text-[#F1F5F9]">
                 {assignment.title}
               </span>
-              <span className="shrink-0 rounded-[6px] bg-[#EAF4FB] px-2 py-0.5 font-mono text-xs font-semibold text-[#0B5AA2]">
+              <span className="shrink-0 rounded-[6px] bg-[#EAF4FB] px-2 py-0.5 font-mono text-xs font-semibold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]">
                 {cls.course_code} • {cls.class_parallel}
               </span>
             </div>
           </div>
 
           {/* Center: Stitch D5 Compact Student Switcher with Initials Avatar */}
-          <div className="relative flex items-center gap-1 rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] px-1.5 py-1">
+          <div className="relative flex items-center gap-1 rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] px-1.5 py-1 dark:border-[#334155] dark:bg-[#0F172A]">
             <button
               type="button"
               disabled={activeIndex <= 0}
               onClick={goPrevStudent}
               aria-label="Mahasiswa sebelumnya"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#334155] transition-colors hover:bg-white hover:text-[#0B5AA2] disabled:cursor-not-allowed disabled:opacity-35"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#334155] transition-colors hover:bg-white hover:text-[#0B5AA2] disabled:cursor-not-allowed disabled:opacity-35 dark:text-[#CBD5E1] dark:hover:bg-[#1E293B] dark:hover:text-[#38BDF8]"
             >
               <ChevronLeft
                 className="h-[18px] w-[18px]"
@@ -1830,22 +1861,22 @@ export function ErgonomicGradingWorkspace({
                 setRegradeMenuOpen(false);
               }}
               aria-expanded={studentMenuOpen}
-              className="flex h-8 cursor-pointer items-center gap-2.5 rounded-md px-2.5 transition-colors hover:bg-white"
+              className="flex h-8 cursor-pointer items-center gap-2.5 rounded-md px-2.5 transition-colors hover:bg-white dark:hover:bg-[#162032]"
             >
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0B5AA2] text-[11px] font-bold text-white">
                 {getStudentInitials(activeItem.studentName)}
               </span>
-              <span className="max-w-[160px] truncate text-[13px] font-semibold text-[#111827] whitespace-nowrap">
+              <span className="max-w-[160px] truncate text-[13px] font-semibold text-[#111827] whitespace-nowrap dark:text-[#F1F5F9]">
                 {activeItem.studentName}
               </span>
-              <span className="font-mono text-xs tabular-nums text-[#606F86]">
+              <span className="font-mono text-xs tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                 {activeItem.studentNim}
               </span>
-              <span className="border-l border-[#DCE4EE] pl-2.5 font-mono text-xs tabular-nums text-[#334155]">
+              <span className="border-l border-[#DCE4EE] pl-2.5 font-mono text-xs tabular-nums text-[#334155] dark:border-[#334155] dark:text-[#CBD5E1]">
                 {activeIndex + 1} / {items.length}
               </span>
               <ChevronDown
-                className="h-3.5 w-3.5 text-[#606F86]"
+                className="h-3.5 w-3.5 text-[#606F86] dark:text-[#94A3B8]"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -1856,7 +1887,7 @@ export function ErgonomicGradingWorkspace({
               disabled={activeIndex >= items.length - 1}
               onClick={goNextStudent}
               aria-label="Mahasiswa berikutnya"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#334155] transition-colors hover:bg-white hover:text-[#0B5AA2] disabled:cursor-not-allowed disabled:opacity-35"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#334155] transition-colors hover:bg-white hover:text-[#0B5AA2] disabled:cursor-not-allowed disabled:opacity-35 dark:text-[#CBD5E1] dark:hover:bg-[#1E293B] dark:hover:text-[#38BDF8]"
             >
               <ChevronRight
                 className="h-[18px] w-[18px]"
@@ -1867,8 +1898,8 @@ export function ErgonomicGradingWorkspace({
 
             {/* Quick-Jump Student Menu */}
             {studentMenuOpen && (
-              <div className="absolute left-0 top-full z-40 mt-1.5 w-80 max-h-80 overflow-y-auto rounded-lg border border-[#DCE4EE] bg-white p-1.5 shadow-[0_4px_12px_rgba(17,24,39,0.08)]">
-                <p className="px-2 py-1 text-[11px] font-medium uppercase tracking-wider text-[#606F86]">
+              <div className="absolute left-0 top-full z-40 mt-1.5 w-80 max-h-80 overflow-y-auto rounded-lg border border-[#DCE4EE] bg-white p-1.5 shadow-[0_4px_12px_rgba(17,24,39,0.08)] dark:border-[#334155] dark:bg-[#162032] dark:shadow-[0_12px_28px_rgba(2,6,23,0.65)]">
+                <p className="px-2 py-1 text-[11px] font-medium uppercase tracking-wider text-[#606F86] dark:text-[#94A3B8]">
                   Pengumpulan ({items.length})
                 </p>
                 <div className="flex flex-col gap-0.5">
@@ -1885,15 +1916,15 @@ export function ErgonomicGradingWorkspace({
                         className={cn(
                           "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left transition-colors",
                           isCurrent
-                            ? "bg-[#EAF4FB] text-[#0B5AA2]"
-                            : "text-[#111827] hover:bg-[#F4F7FA]"
+                            ? "bg-[#EAF4FB] text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]"
+                            : "text-[#111827] hover:bg-[#F4F7FA] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
                         )}
                       >
                         <div className="min-w-0 flex flex-col">
                           <span className="truncate text-xs font-medium">
                             {idx + 1}. {item.studentName}
                           </span>
-                          <span className="font-mono text-[11px] tabular-nums text-[#606F86]">
+                          <span className="font-mono text-[11px] tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                             {item.studentNim} · {item.submission.pdf_page_count}{" "}
                             Hal
                           </span>
@@ -1915,7 +1946,7 @@ export function ErgonomicGradingWorkspace({
             )}
           </div>
 
-          {/* Right: Dot Status Pills & Re-Analyze Menu */}
+          {/* Right: Dot Status Pills, Re-Analyze Menu & Day-Night Capsule */}
           <div className="flex items-center gap-2 shrink-0">
             {activeSubmission.is_late ? (
               <Badge variant="gold">Terlambat</Badge>
@@ -1950,30 +1981,32 @@ export function ErgonomicGradingWorkspace({
               </Button>
 
               {regradeMenuOpen && (
-                <div className="absolute right-0 top-full z-40 mt-1.5 w-60 rounded-lg border border-[#DCE4EE] bg-white p-1 shadow-[0_4px_12px_rgba(17,24,39,0.08)] flex flex-col gap-0.5">
+                <div className="absolute right-0 top-full z-40 mt-1.5 w-60 rounded-lg border border-[#DCE4EE] bg-white p-1 shadow-[0_4px_12px_rgba(17,24,39,0.08)] flex flex-col gap-0.5 dark:border-[#334155] dark:bg-[#162032] dark:shadow-[0_12px_28px_rgba(2,6,23,0.65)]">
                   <button
                     type="button"
                     onClick={() => void handleTriggerRegrade("gemini")}
-                    className="flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-2 text-left text-xs font-medium text-[#111827] hover:bg-[#EAF4FB] hover:text-[#0B5AA2]"
+                    className="flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-2 text-left text-xs font-medium text-[#111827] hover:bg-[#EAF4FB] hover:text-[#0B5AA2] dark:text-[#F1F5F9] dark:hover:bg-[#0F2942] dark:hover:text-[#38BDF8]"
                   >
                     <span>Gemini Vision</span>
-                    <span className="font-mono text-[11px] text-[#606F86]">
+                    <span className="font-mono text-[11px] text-[#606F86] dark:text-[#94A3B8]">
                       9Router
                     </span>
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleTriggerRegrade("openai")}
-                    className="flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-2 text-left text-xs font-medium text-[#111827] hover:bg-[#EAF4FB] hover:text-[#0B5AA2]"
+                    className="flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-2 text-left text-xs font-medium text-[#111827] hover:bg-[#EAF4FB] hover:text-[#0B5AA2] dark:text-[#F1F5F9] dark:hover:bg-[#0F2942] dark:hover:text-[#38BDF8]"
                   >
                     <span>GPT Vision</span>
-                    <span className="font-mono text-[11px] text-[#606F86]">
+                    <span className="font-mono text-[11px] text-[#606F86] dark:text-[#94A3B8]">
                       9Router
                     </span>
                   </button>
                 </div>
               )}
             </div>
+
+            <DayNightThemeSwitch size="sm" />
           </div>
         </header>
 
@@ -1989,10 +2022,10 @@ export function ErgonomicGradingWorkspace({
               id="pdf-stage"
               defaultSize="55%"
               minSize="32%"
-              className="flex flex-col bg-[#E4ECF4]"
+              className="flex flex-col bg-[#E4ECF4] dark:bg-[#0F172A]"
             >
               {/* Stitch D5: Single-Line White Document Switcher Toolbar */}
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#DCE4EE] bg-white px-4 py-2">
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#DCE4EE] bg-white px-4 py-2 dark:border-[#1E293B] dark:bg-[#111827]">
                 <div
                   role="tablist"
                   aria-label="Pilih file dokumen"
@@ -2006,8 +2039,8 @@ export function ErgonomicGradingWorkspace({
                     className={cn(
                       "cursor-pointer rounded-[6px] px-2.5 py-1.5 text-xs transition-colors duration-state-change whitespace-nowrap",
                       desktopDocTab === "submission"
-                        ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2]"
-                        : "font-medium text-[#334155] hover:bg-[#EEF2F7]"
+                        ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]"
+                        : "font-medium text-[#334155] hover:bg-[#EEF2F7] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
                     )}
                   >
                     Jawaban File ({activeSubmission.pdf_page_count} Hal)
@@ -2020,8 +2053,8 @@ export function ErgonomicGradingWorkspace({
                     className={cn(
                       "cursor-pointer rounded-[6px] px-2.5 py-1.5 text-xs transition-colors duration-state-change whitespace-nowrap",
                       desktopDocTab === "answer_key"
-                        ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2]"
-                        : "font-medium text-[#334155] hover:bg-[#EEF2F7]"
+                        ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]"
+                        : "font-medium text-[#334155] hover:bg-[#EEF2F7] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
                     )}
                   >
                     Kunci File
@@ -2034,31 +2067,31 @@ export function ErgonomicGradingWorkspace({
                     className={cn(
                       "cursor-pointer rounded-[6px] px-2.5 py-1.5 text-xs transition-colors duration-state-change whitespace-nowrap",
                       desktopDocTab === "question"
-                        ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2]"
-                        : "font-medium text-[#334155] hover:bg-[#EEF2F7]"
+                        ? "bg-[#EAF4FB] font-semibold text-[#0B5AA2] dark:bg-[#0F2942] dark:text-[#38BDF8]"
+                        : "font-medium text-[#334155] hover:bg-[#EEF2F7] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
                     )}
                   >
                     Soal File
                   </button>
                 </div>
 
-                <span className="hidden xl:inline font-mono text-xs tabular-nums text-[#606F86]">
+                <span className="hidden xl:inline font-mono text-xs tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                   {validatedCount}/{items.length} Tervalidasi
                 </span>
               </div>
 
               {/* Stitch D5: Active File Metadata Strip */}
-              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#DCE4EE] bg-white/80 px-4 py-1.5">
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#DCE4EE] bg-white/80 px-4 py-1.5 dark:border-[#1E293B] dark:bg-[#111827]/90">
                 <div className="flex min-w-0 items-center gap-2">
                   <FileText
-                    className="h-4 w-4 shrink-0 text-[#0B5AA2]"
+                    className="h-4 w-4 shrink-0 text-[#0B5AA2] dark:text-[#38BDF8]"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
-                  <span className="truncate font-mono text-xs font-medium text-[#111827]">
+                  <span className="truncate font-mono text-xs font-medium text-[#111827] dark:text-[#F1F5F9]">
                     {activeDocMeta.filename}
                   </span>
-                  <span className="shrink-0 text-xs text-[#606F86]">
+                  <span className="shrink-0 text-xs text-[#606F86] dark:text-[#94A3B8]">
                     • {activeDocMeta.meta}
                   </span>
                 </div>
@@ -2067,7 +2100,7 @@ export function ErgonomicGradingWorkspace({
                     href={activeDocMeta.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#0B5AA2] hover:underline"
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#0B5AA2] hover:underline dark:text-[#38BDF8]"
                   >
                     <ExternalLink
                       className="h-3.5 w-3.5"
@@ -2096,7 +2129,7 @@ export function ErgonomicGradingWorkspace({
                       className="h-full"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center rounded-lg border border-[#DCE4EE] bg-white p-6 text-xs text-[#606F86]">
+                    <div className="flex h-full w-full items-center justify-center rounded-lg border border-[#DCE4EE] bg-white p-6 text-xs text-[#606F86] dark:border-[#1E293B] dark:bg-[#111827] dark:text-[#94A3B8]">
                       Tautan pratinjau file jawaban mahasiswa belum tersedia.
                     </div>
                   )}
@@ -2117,7 +2150,7 @@ export function ErgonomicGradingWorkspace({
                       className="h-full"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center rounded-lg border border-[#DCE4EE] bg-white p-6 text-xs text-[#606F86]">
+                    <div className="flex h-full w-full items-center justify-center rounded-lg border border-[#DCE4EE] bg-white p-6 text-xs text-[#606F86] dark:border-[#1E293B] dark:bg-[#111827] dark:text-[#94A3B8]">
                       Tautan pratinjau file kunci jawaban belum tersedia.
                     </div>
                   )}
@@ -2138,7 +2171,7 @@ export function ErgonomicGradingWorkspace({
                       className="h-full"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center rounded-lg border border-[#DCE4EE] bg-white p-6 text-xs text-[#606F86]">
+                    <div className="flex h-full w-full items-center justify-center rounded-lg border border-[#DCE4EE] bg-white p-6 text-xs text-[#606F86] dark:border-[#1E293B] dark:bg-[#111827] dark:text-[#94A3B8]">
                       Tautan pratinjau file soal tugas belum tersedia.
                     </div>
                   )}
@@ -2153,20 +2186,20 @@ export function ErgonomicGradingWorkspace({
               id="grading-editor"
               defaultSize="45%"
               minSize="32%"
-              className="flex flex-col bg-white"
+              className="flex flex-col bg-white dark:bg-[#111827]"
             >
               <div className="min-h-0 flex-1 overflow-y-auto">
                 {renderGradingEditorContent(false)}
               </div>
 
               {/* Stitch D5: Sticky Bottom Validation Bar */}
-              <div className="flex shrink-0 items-center justify-between gap-4 border-t border-[#DCE4EE] bg-white px-5 py-3.5 shadow-sm">
+              <div className="flex shrink-0 items-center justify-between gap-4 border-t border-[#DCE4EE] bg-white px-5 py-3.5 shadow-sm dark:border-[#1E293B] dark:bg-[#111827]">
                 <div className="flex items-center gap-2.5">
-                  <span className="text-[13px] font-semibold text-[#606F86]">
+                  <span className="text-[13px] font-semibold text-[#606F86] dark:text-[#94A3B8]">
                     Skor Akhir
                     {activeDraft.dirty ? " *" : ""}
                   </span>
-                  <span className="font-mono text-[22px] font-bold tabular-nums text-[#0B5AA2]">
+                  <span className="font-mono text-[22px] font-bold tabular-nums text-[#0B5AA2] dark:text-[#38BDF8]">
                     <AnimatedScore value={liveTotalScore} durationMs={260} /> /{" "}
                     {assignment.max_score}
                   </span>
@@ -2209,40 +2242,43 @@ export function ErgonomicGradingWorkspace({
   // MOBILE LAYOUT (< 1024px — M3 Sticky 3-Tab Keep-Mounted + Thumb Footer)
   // =========================================================================
   return (
-    <div className="min-h-dvh w-full bg-[#F4F7FA] text-[#111827] flex flex-col overflow-x-hidden">
+    <div className="min-h-dvh w-full bg-[#F4F7FA] text-[#111827] flex flex-col overflow-x-hidden dark:bg-[#0B1120] dark:text-[#F1F5F9]">
       {/* Compact Back-to-Roster Strip */}
-      <div className="flex h-11 items-center justify-between gap-2 border-b border-[#DCE4EE] bg-white px-3">
+      <div className="flex h-11 items-center justify-between gap-2 border-b border-[#DCE4EE] bg-white px-3 dark:border-[#1E293B] dark:bg-[#111827]">
         <button
           type="button"
           onClick={returnToRoster}
-          className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0B5AA2]"
+          className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0B5AA2] dark:text-[#38BDF8]"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-          <span className="max-w-[210px] truncate">Daftar Mahasiswa</span>
+          <span className="max-w-[180px] truncate">Daftar Mahasiswa</span>
         </button>
-        <span className="rounded bg-[#EEF2F7] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#334155]">
-          {activeIndex + 1} / {items.length}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="rounded bg-[#EEF2F7] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#334155] dark:bg-[#1E293B] dark:text-[#CBD5E1]">
+            {activeIndex + 1} / {items.length}
+          </span>
+          <DayNightThemeSwitch size="sm" />
+        </div>
       </div>
 
       {/* Compact Student Prev/Next Header */}
-      <header className="flex items-center justify-between gap-2 border-b border-[#DCE4EE] bg-white px-3 py-2">
+      <header className="flex items-center justify-between gap-2 border-b border-[#DCE4EE] bg-white px-3 py-2 dark:border-[#1E293B] dark:bg-[#111827]">
         <button
           type="button"
           disabled={activeIndex <= 0}
           onClick={goPrevStudent}
           aria-label="Mahasiswa sebelumnya"
-          className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[#DCE4EE] text-[#606F86] hover:bg-[#F4F7FA] disabled:opacity-35"
+          className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[#DCE4EE] text-[#606F86] hover:bg-[#F4F7FA] disabled:opacity-35 dark:border-[#334155] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
         >
           <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
 
         <div className="flex min-w-0 flex-col items-center text-center">
-          <span className="max-w-[210px] truncate text-[13px] font-semibold text-[#111827]">
+          <span className="max-w-[210px] truncate text-[13px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
             {activeItem.studentName}
           </span>
           <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
-            <span className="font-mono text-[11px] tabular-nums text-[#606F86]">
+            <span className="font-mono text-[11px] tabular-nums text-[#606F86] dark:text-[#94A3B8]">
               {activeItem.studentNim}
             </span>
             {activeSubmission.is_late ? (
@@ -2258,7 +2294,7 @@ export function ErgonomicGradingWorkspace({
           disabled={activeIndex >= items.length - 1}
           onClick={goNextStudent}
           aria-label="Mahasiswa berikutnya"
-          className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[#DCE4EE] text-[#606F86] hover:bg-[#F4F7FA] disabled:opacity-35"
+          className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[#DCE4EE] text-[#606F86] hover:bg-[#F4F7FA] disabled:opacity-35 dark:border-[#334155] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
         >
           <ChevronRight
             className="h-4 w-4"
@@ -2269,11 +2305,11 @@ export function ErgonomicGradingWorkspace({
       </header>
 
       {/* Sticky 3-Tab Segmented Bar (Keep-Mounted) */}
-      <div className="sticky top-0 z-30 border-b border-[#DCE4EE] bg-white px-3 py-2">
+      <div className="sticky top-0 z-30 border-b border-[#DCE4EE] bg-white px-3 py-2 dark:border-[#1E293B] dark:bg-[#111827]">
         <div
           role="tablist"
           aria-label="Navigasi Validasi Mobile"
-          className="grid grid-cols-3 rounded-md border border-[#DCE4EE] bg-[#EEF2F7] p-0.5"
+          className="grid grid-cols-3 rounded-md border border-[#DCE4EE] bg-[#EEF2F7] p-0.5 dark:border-[#334155] dark:bg-[#0F172A]"
         >
           <button
             type="button"
@@ -2283,8 +2319,8 @@ export function ErgonomicGradingWorkspace({
             className={cn(
               "min-h-[40px] cursor-pointer rounded-[4px] text-xs font-medium transition-colors",
               mobileTab === "jawaban"
-                ? "bg-white text-[#0B5AA2] shadow-[0_1px_2px_rgba(17,24,39,0.06)]"
-                : "text-[#606F86]"
+                ? "bg-white text-[#0B5AA2] shadow-[0_1px_2px_rgba(17,24,39,0.06)] dark:bg-[#1E293B] dark:text-[#38BDF8]"
+                : "text-[#606F86] dark:text-[#94A3B8]"
             )}
           >
             File Jawaban
@@ -2297,8 +2333,8 @@ export function ErgonomicGradingWorkspace({
             className={cn(
               "min-h-[40px] cursor-pointer rounded-[4px] text-xs font-medium transition-colors",
               mobileTab === "kunci"
-                ? "bg-white text-[#0B5AA2] shadow-[0_1px_2px_rgba(17,24,39,0.06)]"
-                : "text-[#606F86]"
+                ? "bg-white text-[#0B5AA2] shadow-[0_1px_2px_rgba(17,24,39,0.06)] dark:bg-[#1E293B] dark:text-[#38BDF8]"
+                : "text-[#606F86] dark:text-[#94A3B8]"
             )}
           >
             Kunci
@@ -2311,8 +2347,8 @@ export function ErgonomicGradingWorkspace({
             className={cn(
               "min-h-[40px] cursor-pointer rounded-[4px] text-xs font-medium transition-colors",
               mobileTab === "skor_ai"
-                ? "bg-white text-[#0B5AA2] shadow-[0_1px_2px_rgba(17,24,39,0.06)]"
-                : "text-[#606F86]"
+                ? "bg-white text-[#0B5AA2] shadow-[0_1px_2px_rgba(17,24,39,0.06)] dark:bg-[#1E293B] dark:text-[#38BDF8]"
+                : "text-[#606F86] dark:text-[#94A3B8]"
             )}
           >
             Draf Skor
@@ -2342,7 +2378,7 @@ export function ErgonomicGradingWorkspace({
               />
             </div>
           ) : (
-            <div className="rounded-lg border border-[#DCE4EE] bg-white p-6 text-center text-xs text-[#606F86]">
+            <div className="rounded-lg border border-[#DCE4EE] bg-white p-6 text-center text-xs text-[#606F86] dark:border-[#1E293B] dark:bg-[#111827] dark:text-[#94A3B8]">
               File jawaban mahasiswa belum tersedia.
             </div>
           )}
@@ -2357,15 +2393,15 @@ export function ErgonomicGradingWorkspace({
             mobileTab === "kunci" ? "flex" : "hidden"
           )}
         >
-          <div className="grid grid-cols-2 rounded-md border border-[#DCE4EE] bg-[#EEF2F7] p-0.5">
+          <div className="grid grid-cols-2 rounded-md border border-[#DCE4EE] bg-[#EEF2F7] p-0.5 dark:border-[#334155] dark:bg-[#0F172A]">
             <button
               type="button"
               onClick={() => setMobileShowQuestionInKunci(false)}
               className={cn(
                 "min-h-[38px] cursor-pointer rounded-[4px] text-xs font-medium transition-colors",
                 !mobileShowQuestionInKunci
-                  ? "bg-white text-[#7A5D13] shadow-[0_1px_2px_rgba(17,24,39,0.06)]"
-                  : "text-[#606F86]"
+                  ? "bg-white text-[#7A5D13] shadow-[0_1px_2px_rgba(17,24,39,0.06)] dark:bg-[#1E293B] dark:text-[#FBBF24]"
+                  : "text-[#606F86] dark:text-[#94A3B8]"
               )}
             >
               Kunci Jawaban
@@ -2376,8 +2412,8 @@ export function ErgonomicGradingWorkspace({
               className={cn(
                 "min-h-[38px] cursor-pointer rounded-[4px] text-xs font-medium transition-colors",
                 mobileShowQuestionInKunci
-                  ? "bg-white text-[#0B5AA2] shadow-[0_1px_2px_rgba(17,24,39,0.06)]"
-                  : "text-[#606F86]"
+                  ? "bg-white text-[#0B5AA2] shadow-[0_1px_2px_rgba(17,24,39,0.06)] dark:bg-[#1E293B] dark:text-[#38BDF8]"
+                  : "text-[#606F86] dark:text-[#94A3B8]"
               )}
             >
               Soal Tugas
@@ -2399,7 +2435,7 @@ export function ErgonomicGradingWorkspace({
                 className="h-full"
               />
             ) : (
-              <div className="rounded-lg border border-[#DCE4EE] bg-white p-6 text-center text-xs text-[#606F86]">
+              <div className="rounded-lg border border-[#DCE4EE] bg-white p-6 text-center text-xs text-[#606F86] dark:border-[#1E293B] dark:bg-[#111827] dark:text-[#94A3B8]">
                 File kunci jawaban belum tersedia.
               </div>
             )}
@@ -2420,7 +2456,7 @@ export function ErgonomicGradingWorkspace({
                 className="h-full"
               />
             ) : (
-              <div className="rounded-lg border border-[#DCE4EE] bg-white p-6 text-center text-xs text-[#606F86]">
+              <div className="rounded-lg border border-[#DCE4EE] bg-white p-6 text-center text-xs text-[#606F86] dark:border-[#1E293B] dark:bg-[#111827] dark:text-[#94A3B8]">
                 File soal tugas belum tersedia.
               </div>
             )}
@@ -2432,7 +2468,7 @@ export function ErgonomicGradingWorkspace({
           role="tabpanel"
           aria-hidden={mobileTab !== "skor_ai"}
           className={cn(
-            "flex-1 flex-col bg-white",
+            "flex-1 flex-col bg-white dark:bg-[#111827]",
             mobileTab === "skor_ai" ? "flex" : "hidden"
           )}
         >
@@ -2441,12 +2477,12 @@ export function ErgonomicGradingWorkspace({
       </main>
 
       {/* Thumb-Zone Sticky Bottom Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-between gap-3 border-t border-[#DCE4EE] bg-white px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-2px_10px_rgba(17,24,39,0.05)]">
+      <div className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-between gap-3 border-t border-[#DCE4EE] bg-white px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-2px_10px_rgba(17,24,39,0.05)] dark:border-[#1E293B] dark:bg-[#111827] dark:shadow-[0_-4px_16px_rgba(2,6,23,0.55)]">
         <div className="flex flex-col">
-          <span className="text-[11px] font-medium text-[#606F86]">
+          <span className="text-[11px] font-medium text-[#606F86] dark:text-[#94A3B8]">
             Total Skor
           </span>
-          <span className="font-mono text-base font-semibold tabular-nums text-[#0B5AA2]">
+          <span className="font-mono text-base font-semibold tabular-nums text-[#0B5AA2] dark:text-[#38BDF8]">
             <AnimatedScore value={liveTotalScore} durationMs={260} /> /{" "}
             {assignment.max_score}
           </span>

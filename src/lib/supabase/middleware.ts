@@ -40,10 +40,12 @@ export async function updateSession(
   // Graceful guard when .env.local still holds template placeholders
   if (!isSupabaseConfigured()) {
     if (needsAuthProtection) {
+      const targetNext = `${pathname}${request.nextUrl.search}`;
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/login";
+      loginUrl.search = "";
       loginUrl.searchParams.set("reason", "supabase_not_configured");
-      loginUrl.searchParams.set("next", pathname);
+      loginUrl.searchParams.set("next", targetNext);
       return NextResponse.redirect(loginUrl);
     }
     return NextResponse.next({ request });
@@ -76,9 +78,11 @@ export async function updateSession(
 
   if (!user) {
     if (needsAuthProtection) {
+      const targetNext = `${pathname}${request.nextUrl.search}`;
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/login";
-      loginUrl.searchParams.set("next", pathname);
+      loginUrl.search = "";
+      loginUrl.searchParams.set("next", targetNext);
       return copyCookies(supabaseResponse, NextResponse.redirect(loginUrl));
     }
     return supabaseResponse;

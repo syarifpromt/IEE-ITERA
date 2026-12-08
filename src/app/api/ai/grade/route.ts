@@ -118,16 +118,15 @@ export async function POST(request: Request) {
     .from("classes")
     .select("id")
     .eq("id", assignmentMeta.class_id)
-    .eq("lecturer_id", user.id)
     .maybeSingle();
 
   if (!cls) {
     return NextResponse.json(
       {
         ok: false,
-        error: "Anda bukan dosen pengampu kelas untuk pengumpulan tugas ini.",
+        error: "Ruang kelas untuk pengumpulan tugas ini tidak ditemukan.",
       },
-      { status: 403 }
+      { status: 404 }
     );
   }
 

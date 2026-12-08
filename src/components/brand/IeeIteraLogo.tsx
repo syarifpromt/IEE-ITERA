@@ -74,7 +74,7 @@ export function IeeIteraLogo({
           width={s.img}
           height={s.img}
           loading="eager"
-          className="shrink-0 object-contain"
+          className="shrink-0 rounded-[7px] object-contain dark:bg-white/95 dark:p-0.5"
         />
       )}
       <div className="flex min-w-0 flex-col">
@@ -82,7 +82,7 @@ export function IeeIteraLogo({
           className={cn(
             "truncate font-bold tracking-tight",
             s.title,
-            isDark ? "text-white" : "text-[#111827]"
+            isDark ? "text-white" : "text-[#111827] dark:text-[#F1F5F9]"
           )}
         >
           IEE ITERA
@@ -92,7 +92,7 @@ export function IeeIteraLogo({
             className={cn(
               "truncate font-medium",
               s.subtitle,
-              isDark ? "text-white/80" : "text-[#606F86]"
+              isDark ? "text-white/80" : "text-[#606F86] dark:text-[#94A3B8]"
             )}
           >
             {subtitleText}

@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import { CreateAssignmentFormD4 } from "@/components/classroom/CreateAssignmentFormD4";
 import { AppShell } from "@/components/layout/AppShell";
 import { requireAuthenticatedProfile } from "@/lib/auth/session";
+import {
+  getAuthorizedDataClient,
+  loadAllProdiClassesWithTeam,
+} from "@/lib/classroom/team-teaching-loader";
 import type { ClassRow } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -21,22 +25,23 @@ async function NewAssignmentContent({ params }: NewAssignmentPageProps) {
     nextPath: `/dosen/kelas/${classId}/tugas/baru`,
   });
 
-  const [clsRes, membersRes, allClassesRes] = await Promise.all([
-    supabase
+  const dataClient = getAuthorizedDataClient(supabase);
+
+  const [clsRes, membersRes, allClassesBundle] = await Promise.all([
+    dataClient
       .from("classes")
       .select("*")
       .eq("id", classId)
-      .eq("lecturer_id", userId)
       .maybeSingle<ClassRow>(),
-    supabase
+    dataClient
       .from("class_members")
       .select("id", { count: "exact", head: true })
       .eq("class_id", classId),
-    supabase
-      .from("classes")
-      .select("id, course_code, course_name, class_parallel")
-      .eq("lecturer_id", userId)
-      .order("created_at", { ascending: false }),
+    loadAllProdiClassesWithTeam({
+      supabase,
+      currentLecturerId: userId,
+      currentLecturerName: profile.full_name,
+    }),
   ]);
 
   const cls = clsRes.data;
@@ -45,20 +50,19 @@ async function NewAssignmentContent({ params }: NewAssignmentPageProps) {
   }
 
   const studentCount = membersRes.count ?? 0;
-  const sidebarClasses = (
-    (allClassesRes.data ?? []) as Pick<
-      ClassRow,
-      "id" | "course_code" | "course_name" | "class_parallel"
-    >[]
-  ).map((item) => ({
+  const allClasses = allClassesBundle.classes;
+  const sidebarPool = allClasses.some(
+    (item) => item.isTeachingMember || item.id === cls.id
+  )
+    ? allClasses.filter((item) => item.isTeachingMember || item.id === cls.id)
+    : allClasses;
+
+  const sidebarClasses = sidebarPool.map((item) => ({
     id: item.id,
     course_code: item.course_code,
     course_name: item.course_name,
     class_parallel: item.class_parallel,
-    metaText:
-      item.id === cls.id
-        ? `${item.course_code} • ${studentCount} Mhs`
-        : item.course_code,
+    metaText: `${item.course_code} • ${item.studentCount} Mhs`,
     href: `/dosen/kelas/${item.id}`,
     isActive: item.id === cls.id,
   }));

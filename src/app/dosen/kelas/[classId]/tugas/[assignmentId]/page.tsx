@@ -7,6 +7,7 @@ import {
   type NotSubmittedStudentItem,
 } from "@/components/grading/ErgonomicGradingWorkspace";
 import { requireAuthenticatedProfile } from "@/lib/auth/session";
+import { getAuthorizedDataClient } from "@/lib/classroom/team-teaching-loader";
 import type {
   AssignmentRow,
   ClassRow,
@@ -32,21 +33,22 @@ async function DosenGradingWorkspaceContent({
     searchParams,
   ]);
 
-  const { supabase, userId } = await requireAuthenticatedProfile({
+  const { supabase } = await requireAuthenticatedProfile({
     expectedRole: "dosen",
     nextPath: `/dosen/kelas/${classId}/tugas/${assignmentId}`,
   });
 
-  const { data: cls } = await supabase
+  const dataClient = getAuthorizedDataClient(supabase);
+
+  const { data: cls } = await dataClient
     .from("classes")
     .select("*")
     .eq("id", classId)
-    .eq("lecturer_id", userId)
     .maybeSingle<ClassRow>();
 
   if (!cls) notFound();
 
-  const { data: rawAssignment } = await supabase
+  const { data: rawAssignment } = await dataClient
     .from("assignments")
     .select("*")
     .eq("id", assignmentId)
@@ -63,24 +65,33 @@ async function DosenGradingWorkspaceContent({
     max_score: Number(rawAssignment.max_score),
   };
 
-  const [submissionsRes, classMembersRes, questionSigned, keySigned] =
-    await Promise.all([
-      supabase
-        .from("submissions")
-        .select("*")
-        .eq("assignment_id", assignmentId)
-        .order("submitted_at", { ascending: true }),
-      supabase
-        .from("class_members")
-        .select("student_id")
-        .eq("class_id", classId),
-      supabase.storage
-        .from("class-materials")
-        .createSignedUrl(assignment.question_pdf_path, 3600),
-      supabase.storage
-        .from("answer-keys")
-        .createSignedUrl(assignment.answer_key_pdf_path, 3600),
-    ]);
+  const [
+    submissionsRes,
+    classMembersRes,
+    dosenProfilesRes,
+    questionSigned,
+    keySigned,
+  ] = await Promise.all([
+    dataClient
+      .from("submissions")
+      .select("*")
+      .eq("assignment_id", assignmentId)
+      .order("submitted_at", { ascending: true }),
+    dataClient
+      .from("class_members")
+      .select("student_id")
+      .eq("class_id", classId),
+    dataClient
+      .from("profiles")
+      .select("id, full_name")
+      .eq("role", "dosen"),
+    dataClient.storage
+      .from("class-materials")
+      .createSignedUrl(assignment.question_pdf_path, 3600),
+    dataClient.storage
+      .from("answer-keys")
+      .createSignedUrl(assignment.answer_key_pdf_path, 3600),
+  ]);
 
   const submissions = (submissionsRes.data ?? []) as SubmissionRow[];
   const enrolledStudentIds = (classMembersRes.data ?? []).map(
@@ -92,15 +103,21 @@ async function DosenGradingWorkspaceContent({
   );
   const submissionPaths = submissions.map((s) => s.submission_pdf_path);
 
+  const dosenNameMap = new Map(
+    (
+      (dosenProfilesRes.data ?? []) as Pick<ProfileRow, "id" | "full_name">[]
+    ).map((d) => [d.id, d.full_name])
+  );
+
   const [studentProfilesRes, batchSignedRes] = await Promise.all([
     allStudentIds.length > 0
-      ? supabase
+      ? dataClient
           .from("profiles")
           .select("id, full_name, nim_nip")
           .in("id", allStudentIds)
       : Promise.resolve({ data: [] }),
     submissionPaths.length > 0
-      ? supabase.storage
+      ? dataClient.storage
           .from("student-submissions")
           .createSignedUrls(submissionPaths, 3600)
       : Promise.resolve({ data: [] }),
@@ -129,6 +146,9 @@ async function DosenGradingWorkspaceContent({
       studentName: profile?.full_name ?? "Mahasiswa",
       studentNim: profile?.nim_nip ?? "-",
       signedSubmissionUrl: signedUrlByPath.get(sub.submission_pdf_path) ?? null,
+      validatedByName: sub.validated_by
+        ? (dosenNameMap.get(sub.validated_by) ?? null)
+        : null,
     };
   });
 

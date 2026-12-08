@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ProdiManagementWorkspace } from "@/components/academic/ProdiManagementWorkspace";
 import { AppShell } from "@/components/layout/AppShell";
+import { loadAcademicAndExamSchedules } from "@/lib/academic/schedule-loader";
 import { requireAuthenticatedProfile } from "@/lib/auth/session";
 import type { AcademicScheduleRow, BeritaAcaraRow } from "@/types/database";
 
@@ -16,7 +17,7 @@ async function ProdiAdminContent() {
     nextPath: "/dosen/prodi",
   });
 
-  const [schedulesRes, beritaRes] = await Promise.all([
+  const [schedulesRes, beritaRes, examBundle] = await Promise.all([
     supabase
       .from("academic_schedules")
       .select("*")
@@ -26,6 +27,7 @@ async function ProdiAdminContent() {
       .from("berita_acara")
       .select("*")
       .order("published_at", { ascending: false }),
+    loadAcademicAndExamSchedules(supabase),
   ]);
 
   const initialSchedules = (schedulesRes.data ?? []) as AcademicScheduleRow[];
@@ -35,12 +37,14 @@ async function ProdiAdminContent() {
     <AppShell
       profile={profile}
       mobileTitle="Kelola Info Prodi"
-      mobileSubtitle="Jadwal & Berita Acara"
+      mobileSubtitle="Jadwal, UTS/UAS & Berita Acara"
       mobileBackHref="/dosen"
     >
       <ProdiManagementWorkspace
         initialSchedules={initialSchedules}
         initialBeritaAcara={initialBerita}
+        initialExamSchedules={examBundle.examSchedules}
+        initialCampusRooms={examBundle.campusRooms}
         adminName={profile.full_name}
         embeddedInAppShell
       />
@@ -52,7 +56,7 @@ export default function DosenProdiPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6 text-xs text-slate-500">
+        <div className="min-h-screen bg-background flex items-center justify-center p-6 text-xs text-on-surface-muted">
           Memuat Panel Pengelola Prodi TI ITERA...
         </div>
       }

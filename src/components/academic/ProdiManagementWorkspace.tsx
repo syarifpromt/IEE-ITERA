@@ -13,6 +13,7 @@ import {
   Download,
   ExternalLink,
   Eye,
+  FileSpreadsheet,
   FileUp,
   Loader2,
   Pencil,
@@ -21,6 +22,9 @@ import {
   Trash2,
 } from "lucide-react";
 import { IeeIteraLogo } from "@/components/brand/IeeIteraLogo";
+import { ProdiExamManagementTab } from "@/components/academic/ProdiExamManagementTab";
+import { ProdiExcelImportModal } from "@/components/academic/ProdiExcelImportModal";
+import { RoomAvailabilityPicker } from "@/components/academic/ProdiRoomManagementTab";
 import { ResponsivePdfViewer } from "@/components/pdf/ResponsivePdfViewer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -64,14 +68,24 @@ import {
   suggestNextParallelClass,
 } from "@/lib/academic/filter";
 import {
+  auditClassScheduleDrafts,
+  type OccupiedSlotBooking,
+} from "@/lib/academic/prodi-conflict-engine";
+import {
   ACADEMIC_DAYS,
   ACADEMIC_SEMESTERS,
   BERITA_ACARA_CATEGORIES,
   DEFAULT_PARALLEL_CLASSES,
+  SEED_CAMPUS_ROOMS,
   type BeritaAcaraCategory,
 } from "@/lib/academic/seed-data";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
-import type { AcademicScheduleRow, BeritaAcaraRow } from "@/types/database";
+import type {
+  AcademicScheduleRow,
+  BeritaAcaraRow,
+  CampusRoomRow,
+  ExamScheduleRow,
+} from "@/types/database";
 import { cn } from "@/lib/utils";
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB (matching academic-public bucket limit)
@@ -79,6 +93,8 @@ const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB (matching academic-public bucke
 export interface ProdiManagementWorkspaceProps {
   initialSchedules: AcademicScheduleRow[];
   initialBeritaAcara: BeritaAcaraRow[];
+  initialExamSchedules?: ExamScheduleRow[];
+  initialCampusRooms?: CampusRoomRow[];
   adminName: string;
   embeddedInAppShell?: boolean;
 }
@@ -128,6 +144,8 @@ function slugifyFileName(fileName: string): string {
 export function ProdiManagementWorkspace({
   initialSchedules,
   initialBeritaAcara,
+  initialExamSchedules = [],
+  initialCampusRooms = SEED_CAMPUS_ROOMS,
   adminName,
   embeddedInAppShell = false,
 }: ProdiManagementWorkspaceProps) {
@@ -136,6 +154,11 @@ export function ProdiManagementWorkspace({
   );
   const [beritaList, setBeritaList] =
     React.useState<BeritaAcaraRow[]>(initialBeritaAcara);
+  const [examList, setExamList] =
+    React.useState<ExamScheduleRow[]>(initialExamSchedules);
+  const [roomList, setRoomList] =
+    React.useState<CampusRoomRow[]>(initialCampusRooms);
+  const [classExcelModalOpen, setClassExcelModalOpen] = React.useState(false);
 
   const [searchQuery, setSearchQuery] = React.useState("");
   const [semesterFilter, setSemesterFilter] = React.useState("all");
@@ -187,6 +210,47 @@ export function ProdiManagementWorkspace({
       }),
     [schedules, searchQuery, semesterFilter]
   );
+
+  const classBookings = React.useMemo<OccupiedSlotBooking[]>(
+    () =>
+      schedules.map((s) => ({
+        id: s.id,
+        dayOrDate: s.day_of_week,
+        start_time: s.start_time,
+        end_time: s.end_time,
+        room: s.room,
+        label: `${s.course_code} (${s.class_parallel})`,
+      })),
+    [schedules]
+  );
+
+  const manualClassDraftAudit = React.useMemo(() => {
+    if (!scheduleModalOpen || !draft.course_code.trim()) return null;
+    const peerSchedules =
+      draft.mode === "edit" && draft.id
+        ? schedules.filter((s) => s.id !== draft.id)
+        : schedules;
+    const report = auditClassScheduleDrafts(
+      [
+        {
+          draftId: draft.id ?? "manual-class",
+          rowNumber: 1,
+          course_code: draft.course_code.trim().toUpperCase(),
+          course_name: draft.course_name.trim() || draft.course_code.trim(),
+          sks: Number(draft.sks) || 3,
+          semester: Number(draft.semester) || 1,
+          class_parallel: draft.class_parallel.trim().toUpperCase(),
+          day_of_week: draft.day_of_week,
+          start_time: draft.start_time,
+          end_time: draft.end_time,
+          room: draft.room.trim().toUpperCase(),
+          lecturer_name: draft.lecturer_name.trim(),
+        },
+      ],
+      peerSchedules
+    );
+    return report.rows[0] ?? null;
+  }, [scheduleModalOpen, draft, schedules]);
 
   const openCreateModal = () => {
     setFormErrors({});
@@ -485,13 +549,13 @@ export function ProdiManagementWorkspace({
   return (
     <div
       className={cn(
-        "w-full max-w-full overflow-x-clip text-slate-900 flex flex-col",
-        !embeddedInAppShell && "min-h-screen bg-[#F4F7FA]"
+        "w-full max-w-full overflow-x-clip text-slate-900 flex flex-col dark:text-[#F1F5F9]",
+        !embeddedInAppShell && "min-h-screen bg-[#F4F7FA] dark:bg-[#0B1120]"
       )}
     >
       {/* Standalone Topbar (only when not rendered inside AppShell) */}
       {!embeddedInAppShell && (
-        <header className="sticky top-0 z-30 h-14 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
+        <header className="sticky top-0 z-30 h-14 border-b border-slate-200 bg-white/95 backdrop-blur-xs dark:border-[#1E293B] dark:bg-[#111827]/95">
           <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6">
             <IeeIteraLogo
               variant="on-light"
@@ -527,20 +591,20 @@ export function ProdiManagementWorkspace({
         {/* Compact Page Header */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="gold">Pengelola Prodi</Badge>
-              <span className="text-xs text-slate-500">
-                Masuk sebagai{" "}
-                <span className="font-medium text-slate-700">{adminName}</span>
-              </span>
-            </div>
-            <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900">
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-[#F1F5F9]">
               Kelola Informasi Akademik Publik
             </h1>
-            <p className="text-[13px] text-slate-500">
-              Perubahan jadwal kuliah dan dokumen Berita Acara langsung
-              tersinkronisasi ke portal publik{" "}
-              <code className="font-mono text-xs text-slate-800">/</code>.
+            <p className="text-[13px] text-slate-500 dark:text-[#94A3B8]">
+              Pengelola aktif:{" "}
+              <span className="font-medium text-slate-700 dark:text-[#CBD5E1]">
+                {adminName}
+              </span>{" "}
+              · Perubahan jadwal kuliah, jadwal UTS/UAS, dan dokumen Berita
+              Acara langsung tersinkronisasi ke portal publik{" "}
+              <code className="font-mono text-xs text-slate-800 dark:text-[#38BDF8]">
+                /
+              </code>
+              .
             </p>
           </div>
 
@@ -559,8 +623,8 @@ export function ProdiManagementWorkspace({
             className={cn(
               "flex items-start gap-2 rounded-md border px-3.5 py-2.5 text-xs leading-5",
               feedbackBanner.type === "error"
-                ? "animate-iee-shake border-[#C81E1E]/30 bg-[#FEF2F2] text-[#B91C1C]"
-                : "animate-iee-fade-up border-emerald-200 bg-emerald-50 text-emerald-800"
+                ? "animate-iee-shake border-[#C81E1E]/30 bg-[#FEF2F2] text-[#B91C1C] dark:border-[#F87171]/35 dark:bg-[#2C1215] dark:text-[#FCA5A5]"
+                : "animate-iee-fade-up border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#34D399]/35 dark:bg-[#0A2920] dark:text-[#6EE7B7]"
             )}
           >
             {feedbackBanner.type === "error" ? (
@@ -580,18 +644,24 @@ export function ProdiManagementWorkspace({
           </div>
         )}
 
-        {/* Precision 2-Tab Underline Navigation */}
+        {/* Precision 3-Tab Underline Navigation */}
         <Tabs defaultValue="jadwal" className="flex flex-col gap-4">
-          <TabsList variant="underline">
+          <TabsList variant="underline" className="overflow-x-auto">
             <TabsTrigger value="jadwal">
               <span>Jadwal Kuliah</span>
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-slate-600">
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-slate-600 dark:bg-[#1E293B] dark:text-[#94A3B8]">
                 {schedules.length}
+              </span>
+            </TabsTrigger>
+            <TabsTrigger value="ujian">
+              <span>Jadwal UTS / UAS</span>
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-slate-600 dark:bg-[#1E293B] dark:text-[#94A3B8]">
+                {examList.length}
               </span>
             </TabsTrigger>
             <TabsTrigger value="berita">
               <span>Berita Acara &amp; File</span>
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-slate-600">
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-slate-600 dark:bg-[#1E293B] dark:text-[#94A3B8]">
                 {beritaList.length}
               </span>
             </TabsTrigger>
@@ -637,6 +707,14 @@ export function ProdiManagementWorkspace({
                 <Button
                   type="button"
                   variant="outline"
+                  onClick={() => setClassExcelModalOpen(true)}
+                >
+                  <FileSpreadsheet aria-hidden="true" />
+                  <span>Perbarui via Excel</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
                   onClick={handleSeedSchedules}
                   disabled={isSeeding}
                 >
@@ -655,21 +733,25 @@ export function ProdiManagementWorkspace({
             </div>
 
             {visibleSchedules.length === 0 ? (
-              <div className="flex flex-col items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-6 py-10 text-center">
+              <div className="flex flex-col items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-6 py-10 text-center dark:border-[#1E293B] dark:bg-[#111827]">
                 <CalendarDays
-                  className="h-5 w-5 text-slate-400"
+                  className="h-5 w-5 text-slate-400 dark:text-[#94A3B8]"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <p className="text-[13px] text-slate-500">
+                <p className="text-[13px] text-slate-500 dark:text-[#94A3B8]">
                   Belum ada jadwal untuk filter ini. Tambahkan jadwal baru atau
-                  klik <span className="font-medium text-slate-700">Muat Seed TI ITERA</span>.
+                  klik{" "}
+                  <span className="font-medium text-slate-700 dark:text-[#F1F5F9]">
+                    Muat Seed TI ITERA
+                  </span>
+                  .
                 </p>
               </div>
             ) : (
               <>
                 {/* Mobile Flat Hairline Schedule List (< 768px) */}
-                <div className="overflow-hidden rounded-lg border border-slate-200 bg-white divide-y divide-slate-200/80 md:hidden">
+                <div className="overflow-hidden rounded-lg border border-slate-200 bg-white divide-y divide-slate-200/80 md:hidden dark:border-[#1E293B] dark:bg-[#111827] dark:divide-[#1E293B]">
                   {visibleSchedules.map((row) => (
                     <div
                       key={row.id}
@@ -677,28 +759,28 @@ export function ProdiManagementWorkspace({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5">
-                          <span className="rounded border border-slate-200/80 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-slate-800">
+                          <span className="rounded border border-slate-200/80 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-slate-800 dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#38BDF8]">
                             {row.course_code}
                           </span>
-                          <span className="rounded border border-[#DCE4EE] bg-[#F4F7FA] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#111827]">
+                          <span className="rounded border border-[#DCE4EE] bg-[#F4F7FA] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#111827] dark:border-[#334155] dark:bg-[#162032] dark:text-[#F1F5F9]">
                             {row.class_parallel}
                           </span>
                         </div>
-                        <span className="font-mono text-[11px] tabular-nums text-slate-500">
+                        <span className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-[#94A3B8]">
                           {row.sks} SKS · Sem {row.semester}
                         </span>
                       </div>
 
                       <div className="flex flex-col gap-0.5">
-                        <h3 className="text-[13px] font-semibold text-slate-900">
+                        <h3 className="text-[13px] font-semibold text-slate-900 dark:text-[#F1F5F9]">
                           {row.course_name}
                         </h3>
-                        <p className="font-mono text-xs tabular-nums text-slate-600">
+                        <p className="font-mono text-xs tabular-nums text-slate-600 dark:text-[#CBD5E1]">
                           {row.day_of_week},{" "}
                           {formatScheduleRange(row.start_time, row.end_time)} ·{" "}
                           {row.room}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                           {row.lecturer_name}
                         </p>
                       </div>
@@ -726,7 +808,7 @@ export function ProdiManagementWorkspace({
                           type="button"
                           variant="outline"
                           size="icon"
-                          className="text-slate-600 hover:border-[#C81E1E]/30 hover:bg-[#FEF2F2] hover:text-[#C81E1E]"
+                          className="text-slate-600 hover:border-[#C81E1E]/30 hover:bg-[#FEF2F2] hover:text-[#C81E1E] dark:text-[#94A3B8] dark:hover:border-[#F87171]/40 dark:hover:bg-[#2C1215] dark:hover:text-[#F87171]"
                           aria-label={`Hapus jadwal ${row.course_code} ${row.class_parallel}`}
                           disabled={deletingScheduleId === row.id}
                           onClick={() => handleDeleteSchedule(row)}
@@ -749,7 +831,7 @@ export function ProdiManagementWorkspace({
                 <TableContainer className="hidden md:block">
                   <Table>
                     <TableHeader>
-                      <TableRow className="hover:bg-transparent">
+                      <TableRow className="hover:bg-transparent dark:hover:bg-transparent">
                         <TableHead>Kode &amp; Kelas</TableHead>
                         <TableHead>Mata Kuliah</TableHead>
                         <TableHead className="text-center">SKS / Sem</TableHead>
@@ -763,33 +845,33 @@ export function ProdiManagementWorkspace({
                         <TableRow key={row.id}>
                           <TableCell className="whitespace-nowrap">
                             <div className="flex items-center gap-1.5">
-                              <span className="rounded border border-slate-200/80 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums text-slate-800">
+                              <span className="rounded border border-slate-200/80 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums text-slate-800 dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#38BDF8]">
                                 {row.course_code}
                               </span>
-                              <span className="rounded border border-[#DCE4EE] bg-[#F4F7FA] px-1.5 py-0.5 font-mono text-xs font-semibold text-[#111827]">
+                              <span className="rounded border border-[#DCE4EE] bg-[#F4F7FA] px-1.5 py-0.5 font-mono text-xs font-semibold text-[#111827] dark:border-[#334155] dark:bg-[#162032] dark:text-[#F1F5F9]">
                                 {row.class_parallel}
                               </span>
                             </div>
                           </TableCell>
-                          <TableCell className="font-medium text-slate-900">
+                          <TableCell className="font-medium text-slate-900 dark:text-[#F1F5F9]">
                             {row.course_name}
                           </TableCell>
-                          <TableCell className="whitespace-nowrap text-center font-mono text-xs tabular-nums text-slate-600">
+                          <TableCell className="whitespace-nowrap text-center font-mono text-xs tabular-nums text-slate-600 dark:text-[#CBD5E1]">
                             {row.sks} SKS · S{row.semester}
                           </TableCell>
                           <TableCell className="whitespace-nowrap">
-                            <div className="font-mono text-xs tabular-nums text-slate-800">
+                            <div className="font-mono text-xs tabular-nums text-slate-800 dark:text-[#F1F5F9]">
                               {row.day_of_week},{" "}
                               {formatScheduleRange(
                                 row.start_time,
                                 row.end_time
                               )}
                             </div>
-                            <div className="font-mono text-[11px] text-slate-500">
+                            <div className="font-mono text-[11px] text-slate-500 dark:text-[#94A3B8]">
                               {row.room}
                             </div>
                           </TableCell>
-                          <TableCell className="text-slate-600">
+                          <TableCell className="text-slate-600 dark:text-[#CBD5E1]">
                             {row.lecturer_name}
                           </TableCell>
                           <TableCell className="whitespace-nowrap text-right">
@@ -817,7 +899,7 @@ export function ProdiManagementWorkspace({
                                 type="button"
                                 variant="ghost"
                                 size="icon-sm"
-                                className="text-slate-500 hover:bg-[#FEF2F2] hover:text-[#C81E1E]"
+                                className="text-slate-500 hover:bg-[#FEF2F2] hover:text-[#C81E1E] dark:text-[#94A3B8] dark:hover:bg-[#2C1215] dark:hover:text-[#F87171]"
                                 aria-label={`Hapus ${row.course_code} ${row.class_parallel}`}
                                 disabled={deletingScheduleId === row.id}
                                 onClick={() => handleDeleteSchedule(row)}
@@ -848,12 +930,12 @@ export function ProdiManagementWorkspace({
           <TabsContent value="berita" className="mt-0">
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
               {/* Left: Flat Hairline Upload Panel */}
-              <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-5">
-                <div className="border-b border-slate-200 px-4 py-3 sm:px-5">
-                  <h2 className="text-sm font-semibold text-slate-900">
+              <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-5 dark:border-[#1E293B] dark:bg-[#111827]">
+                <div className="border-b border-slate-200 px-4 py-3 sm:px-5 dark:border-[#1E293B]">
+                  <h2 className="text-sm font-semibold text-slate-900 dark:text-[#F1F5F9]">
                     Terbitkan Berita Acara &amp; Pengumuman
                   </h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-[#94A3B8]">
                     Unggah file dokumen resmi prodi (maks. 10 MB).
                   </p>
                 </div>
@@ -902,7 +984,7 @@ export function ProdiManagementWorkspace({
                       value={docSummary}
                       onChange={(e) => setDocSummary(e.target.value)}
                       placeholder="Deskripsi 1–2 kalimat yang tampil pada direktori publik..."
-                      className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-[13px] leading-5 text-slate-900 placeholder:text-slate-400 hover:border-slate-300 focus-visible:border-[#0B5AA2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5AA2]/15"
+                      className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-[13px] leading-5 text-slate-900 placeholder:text-slate-400 hover:border-slate-300 focus-visible:border-[#0B5AA2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5AA2]/15 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] dark:hover:border-[#475569] dark:focus-visible:border-[#38BDF8]"
                     />
                   </div>
 
@@ -915,15 +997,15 @@ export function ProdiManagementWorkspace({
                       accept="application/pdf,.pdf"
                       required
                       onChange={handleSelectPdfFile}
-                      className="block w-full cursor-pointer rounded-md border border-dashed border-slate-300 bg-slate-50/70 p-2.5 text-xs text-slate-700 file:mr-3 file:h-8 file:cursor-pointer file:rounded file:border file:border-slate-200 file:bg-white file:px-2.5 file:text-xs file:font-medium file:text-slate-700 hover:border-slate-400"
+                      className="block w-full cursor-pointer rounded-md border border-dashed border-slate-300 bg-slate-50/70 p-2.5 text-xs text-slate-700 file:mr-3 file:h-8 file:cursor-pointer file:rounded file:border file:border-slate-200 file:bg-white file:px-2.5 file:text-xs file:font-medium file:text-slate-700 hover:border-slate-400 dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#CBD5E1] dark:file:border-[#334155] dark:file:bg-[#162032] dark:file:text-[#E2E8F0] dark:hover:border-[#38BDF8]"
                     />
                     {pdfValidationMeta && (
                       <p
                         className={cn(
                           "animate-iee-scale-in flex items-center gap-1.5 pt-0.5 text-xs",
                           pdfValidationMeta.valid
-                            ? "text-emerald-700"
-                            : "text-[#C81E1E]"
+                            ? "text-emerald-700 dark:text-[#34D399]"
+                            : "text-[#C81E1E] dark:text-[#FCA5A5]"
                         )}
                       >
                         <span
@@ -931,8 +1013,8 @@ export function ProdiManagementWorkspace({
                           className={cn(
                             "h-1.5 w-1.5 shrink-0 rounded-full",
                             pdfValidationMeta.valid
-                              ? "bg-emerald-500"
-                              : "bg-[#C81E1E]"
+                              ? "bg-emerald-500 dark:bg-[#34D399]"
+                              : "bg-[#C81E1E] dark:bg-[#F87171]"
                           )}
                         />
                         <span>{pdfValidationMeta.message}</span>
@@ -969,27 +1051,27 @@ export function ProdiManagementWorkspace({
               </section>
 
               {/* Right: Single Hairline Published Documents List (Zero Stacked Cards) */}
-              <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-7">
-                <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 py-2.5 sm:px-5">
-                  <h2 className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-7 dark:border-[#1E293B] dark:bg-[#111827]">
+                <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 py-2.5 sm:px-5 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                  <h2 className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-[#94A3B8]">
                     Dokumen Terbit
                   </h2>
-                  <span className="font-mono text-xs tabular-nums text-slate-500">
+                  <span className="font-mono text-xs tabular-nums text-slate-500 dark:text-[#94A3B8]">
                     {beritaList.length} berkas
                   </span>
                 </div>
 
                 {beritaList.length === 0 ? (
-                  <div className="px-5 py-10 text-center text-[13px] text-slate-500">
+                  <div className="px-5 py-10 text-center text-[13px] text-slate-500 dark:text-[#94A3B8]">
                     Belum ada Berita Acara atau Pengumuman yang diterbitkan ke
                     Supabase.
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-200/80">
+                  <div className="divide-y divide-slate-200/80 dark:divide-[#1E293B]">
                     {beritaList.map((doc) => (
                       <article
                         key={doc.id}
-                        className="flex flex-col gap-2 px-4 py-3.5 transition-colors hover:bg-slate-50/60 sm:px-5"
+                        className="flex flex-col gap-2 px-4 py-3.5 transition-colors hover:bg-slate-50/60 sm:px-5 dark:hover:bg-[#162032]/75"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <Badge
@@ -999,17 +1081,17 @@ export function ProdiManagementWorkspace({
                           >
                             {normalizeCategoryLabel(doc.category)}
                           </Badge>
-                          <span className="font-mono text-[11px] tabular-nums text-slate-500">
+                          <span className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-[#94A3B8]">
                             {formatIndonesianDate(doc.published_at)}
                           </span>
                         </div>
 
-                        <h3 className="text-sm font-semibold text-slate-900">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-[#F1F5F9]">
                           {doc.title}
                         </h3>
 
                         {doc.summary && (
-                          <p className="text-[13px] leading-5 text-slate-600">
+                          <p className="text-[13px] leading-5 text-slate-600 dark:text-[#CBD5E1]">
                             {doc.summary}
                           </p>
                         )}
@@ -1042,7 +1124,7 @@ export function ProdiManagementWorkspace({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="text-slate-500 hover:bg-[#FEF2F2] hover:text-[#C81E1E]"
+                            className="text-slate-500 hover:bg-[#FEF2F2] hover:text-[#C81E1E] dark:text-[#94A3B8] dark:hover:bg-[#2C1215] dark:hover:text-[#F87171]"
                             disabled={deletingBeritaId === doc.id}
                             onClick={() => handleDeleteBeritaAcara(doc)}
                           >
@@ -1063,6 +1145,20 @@ export function ProdiManagementWorkspace({
                 )}
               </section>
             </div>
+          </TabsContent>
+
+          {/* ==============================================================
+           * TAB 3: JADWAL UJIAN UTS & UAS TERPADU DENGAN RUANGAN
+           * ============================================================== */}
+          <TabsContent value="ujian" className="mt-0 flex flex-col gap-3.5">
+            <ProdiExamManagementTab
+              exams={examList}
+              setExams={setExamList}
+              schedules={schedules}
+              campusRooms={roomList}
+              setCampusRooms={setRoomList}
+              onBanner={setFeedbackBanner}
+            />
           </TabsContent>
         </Tabs>
       </div>
@@ -1139,8 +1235,8 @@ export function ProdiManagementWorkspace({
                         className={cn(
                           "h-11 md:h-9 min-w-[34px] cursor-pointer rounded-md border px-2 font-mono text-xs transition-colors",
                           draft.class_parallel === cls
-                            ? "border-[#3288C8]/50 bg-[#EAF4FB] font-medium text-[#0B5AA2]"
-                            : "border-[#DCE4EE] bg-white text-[#334155] hover:bg-[#F4F7FA]"
+                            ? "border-[#3288C8]/50 bg-[#EAF4FB] font-medium text-[#0B5AA2] dark:border-[#38BDF8]/50 dark:bg-[#0F2942] dark:text-[#38BDF8]"
+                            : "border-[#DCE4EE] bg-white text-[#334155] hover:bg-[#F4F7FA] dark:border-[#334155] dark:bg-[#162032] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
                         )}
                       >
                         {cls}
@@ -1291,6 +1387,43 @@ export function ProdiManagementWorkspace({
                 )}
               </div>
 
+              <div className="sm:col-span-2">
+                <RoomAvailabilityPicker
+                  campusRooms={roomList}
+                  bookings={classBookings}
+                  dayOrDate={draft.day_of_week}
+                  startTime={draft.start_time}
+                  endTime={draft.end_time}
+                  selectedRoom={draft.room}
+                  excludeBookingId={
+                    draft.mode === "edit" ? draft.id : undefined
+                  }
+                  onSelectRoom={(code) =>
+                    setDraft((prev) => ({ ...prev, room: code }))
+                  }
+                />
+              </div>
+
+              {manualClassDraftAudit &&
+                manualClassDraftAudit.issues.length > 0 && (
+                  <div className="sm:col-span-2 rounded-lg border border-[#C81E1E]/30 bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C] dark:border-[#F87171]/35 dark:bg-[#2C1215] dark:text-[#FCA5A5]">
+                    <p className="font-semibold">
+                      Peringatan Potensi Tabrakan Jadwal Kuliah:
+                    </p>
+                    <ul className="mt-1 flex flex-col gap-1">
+                      {manualClassDraftAudit.issues.map((iss, idx) => (
+                        <li key={idx} className="flex items-start gap-1.5">
+                          <AlertCircle
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{iss.message}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
               <div className="sm:col-span-2 flex flex-col gap-1.5">
                 <Label htmlFor="sch-lecturer">Dosen Pengampu</Label>
                 <Input
@@ -1350,7 +1483,7 @@ export function ProdiManagementWorkspace({
         <DialogContent className="h-[92dvh] w-[calc(100vw-1rem)] max-w-5xl p-0 sm:h-[88vh] sm:w-[92vw]">
           {previewDoc && (
             <>
-              <DialogHeader className="shrink-0 bg-white">
+              <DialogHeader className="shrink-0 bg-white dark:bg-[#111827]">
                 <DialogTitle className="line-clamp-2">
                   {previewDoc.title}
                 </DialogTitle>
@@ -1359,7 +1492,7 @@ export function ProdiManagementWorkspace({
                   {formatIndonesianDate(previewDoc.published_at)}
                 </DialogDescription>
               </DialogHeader>
-              <div className="flex-1 min-h-0 bg-[#F4F7FA] p-3">
+              <div className="flex-1 min-h-0 bg-[#F4F7FA] p-3 dark:bg-[#0B1120]">
                 <ResponsivePdfViewer
                   fileUrl={previewDoc.pdf_url}
                   title={previewDoc.title}
@@ -1370,6 +1503,18 @@ export function ProdiManagementWorkspace({
           )}
         </DialogContent>
       </Dialog>
+      <ProdiExcelImportModal
+        open={classExcelModalOpen}
+        onOpenChange={setClassExcelModalOpen}
+        variant="class"
+        campusRooms={roomList}
+        existingSchedules={schedules}
+        existingExams={examList}
+        onPublishedClassSchedules={(rows, message) => {
+          setSchedules(sortSchedules(rows));
+          setFeedbackBanner({ type: "success", text: message });
+        }}
+      />
     </div>
   );
 }

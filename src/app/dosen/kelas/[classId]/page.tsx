@@ -7,10 +7,15 @@ import {
   type MaterialWithUrl,
 } from "@/components/classroom/ClassroomTabsViewD3";
 import { AppShell } from "@/components/layout/AppShell";
+import { loadAcademicAndExamSchedules } from "@/lib/academic/schedule-loader";
 import { requireAuthenticatedProfile } from "@/lib/auth/session";
+import {
+  getAuthorizedDataClient,
+  loadAllProdiClassesWithTeam,
+  loadClassroomDetailRosterAndTeam,
+} from "@/lib/classroom/team-teaching-loader";
 import type {
   AssignmentRow,
-  ClassRow,
   CourseMaterialRow,
   SubmissionRow,
 } from "@/types/database";
@@ -30,58 +35,62 @@ async function DosenClassContent({ params }: DosenClassPageProps) {
     nextPath: `/dosen/kelas/${classId}`,
   });
 
-  const { data: cls } = await supabase
-    .from("classes")
-    .select("*")
-    .eq("id", classId)
-    .eq("lecturer_id", userId)
-    .maybeSingle<ClassRow>();
+  const dataClient = getAuthorizedDataClient(supabase);
+  const scheduleBundle = await loadAcademicAndExamSchedules(supabase);
 
-  if (!cls) {
-    notFound();
-  }
-
-  const [membersRes, materialsRes, assignmentsRes, allClassesRes] =
+  const [rosterBundle, allClassesBundle, materialsRes, assignmentsRes] =
     await Promise.all([
-      supabase
-        .from("class_members")
-        .select("id", { count: "exact", head: true })
-        .eq("class_id", classId),
-      supabase
+      loadClassroomDetailRosterAndTeam({
+        supabase,
+        classId,
+        viewerId: userId,
+        viewerRole: "dosen",
+        viewerFullName: profile.full_name,
+        viewerIsProdiAdmin: profile.is_prodi_admin,
+        prodiSchedules: scheduleBundle.academicSchedules,
+      }),
+      loadAllProdiClassesWithTeam({
+        supabase,
+        currentLecturerId: userId,
+        currentLecturerName: profile.full_name,
+        prodiSchedules: scheduleBundle.academicSchedules,
+      }),
+      dataClient
         .from("course_materials")
         .select("*")
         .eq("class_id", classId)
         .order("meeting_number", { ascending: true })
         .order("created_at", { ascending: true }),
-      supabase
+      dataClient
         .from("assignments")
         .select("*")
         .eq("class_id", classId)
         .order("due_date", { ascending: false }),
-      supabase
-        .from("classes")
-        .select("id, course_code, course_name, class_parallel")
-        .eq("lecturer_id", userId)
-        .order("created_at", { ascending: false }),
     ]);
 
-  const taughtClasses = (allClassesRes.data ?? []) as Pick<
-    ClassRow,
-    "id" | "course_code" | "course_name" | "class_parallel"
-  >[];
-  const sidebarClasses = taughtClasses.map((item) => ({
+  const cls = rosterBundle.cls;
+  if (!cls) {
+    notFound();
+  }
+
+  const allClasses = allClassesBundle.classes;
+  const sidebarPool = allClasses.some(
+    (item) => item.isTeachingMember || item.id === cls.id
+  )
+    ? allClasses.filter((item) => item.isTeachingMember || item.id === cls.id)
+    : allClasses;
+
+  const sidebarClasses = sidebarPool.map((item) => ({
     id: item.id,
     course_code: item.course_code,
     course_name: item.course_name,
     class_parallel: item.class_parallel,
-    metaText:
-      item.id === cls.id
-        ? `${item.course_code} • ${membersRes.count ?? 0} Mhs`
-        : item.course_code,
+    metaText: `${item.course_code} • ${item.studentCount} Mhs`,
     href: `/dosen/kelas/${item.id}`,
     isActive: item.id === cls.id,
   }));
-  const switcherClasses = taughtClasses.map((item) => ({
+
+  const switcherClasses = allClasses.map((item) => ({
     id: item.id,
     course_code: item.course_code,
     course_name: item.course_name,
@@ -92,12 +101,14 @@ async function DosenClassContent({ params }: DosenClassPageProps) {
   const materialsRaw = (materialsRes.data ?? []) as CourseMaterialRow[];
   const materialsWithUrl: MaterialWithUrl[] = await Promise.all(
     materialsRaw.map(async (mat) => {
-      const { data: signed } = await supabase.storage
+      const { data: signed } = await dataClient.storage
         .from("class-materials")
         .createSignedUrl(mat.file_pdf_path, 3600);
       return {
         ...mat,
         signedUrl: signed?.signedUrl ?? null,
+        uploadedByName:
+          rosterBundle.lecturerNameById.get(mat.uploaded_by) ?? null,
       };
     })
   );
@@ -111,7 +122,7 @@ async function DosenClassContent({ params }: DosenClassPageProps) {
   >();
 
   if (assignmentIds.length > 0) {
-    const { data: subRows } = await supabase
+    const { data: subRows } = await dataClient
       .from("submissions")
       .select("assignment_id, status, final_score")
       .in("assignment_id", assignmentIds);
@@ -178,11 +189,16 @@ async function DosenClassContent({ params }: DosenClassPageProps) {
       <ClassroomTabsViewD3
         role="dosen"
         cls={cls}
-        lecturerName={profile.full_name}
-        studentCount={membersRes.count ?? 0}
+        lecturerName={rosterBundle.teachingTeamSummary}
+        studentCount={rosterBundle.studentRoster.length}
         initialMaterials={materialsWithUrl}
         lecturerAssignments={lecturerAssignments}
         switcherClasses={switcherClasses}
+        currentUserId={userId}
+        initialTeachingLecturers={rosterBundle.teachingLecturers}
+        initialStudentRoster={rosterBundle.studentRoster}
+        canManageDestructiveActions={rosterBundle.canManageDestructiveActions}
+        availableProdiLecturers={rosterBundle.availableProdiLecturers}
       />
     </AppShell>
   );

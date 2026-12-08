@@ -267,20 +267,31 @@ export function StudentAssignmentSubmissionView({
       {/* Desktop Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
-        className="hidden lg:flex items-center gap-1.5 text-xs text-[#606F86]"
+        className="hidden lg:flex items-center gap-1.5 text-xs text-[#606F86] dark:text-[#94A3B8]"
       >
-        <Link href="/mahasiswa" className="hover:text-[#0B5AA2]">
+        <Link
+          href="/mahasiswa"
+          className="hover:text-[#0B5AA2] dark:hover:text-[#38BDF8]"
+        >
           Kelas Saya
         </Link>
-        <ChevronRight className="h-3.5 w-3.5 text-[#CBD5E1]" aria-hidden="true" />
+        <ChevronRight
+          className="h-3.5 w-3.5 text-[#CBD5E1] dark:text-[#475569]"
+          aria-hidden="true"
+        />
         <Link
           href={`/mahasiswa/kelas/${cls.id}`}
-          className="hover:text-[#0B5AA2]"
+          className="hover:text-[#0B5AA2] dark:hover:text-[#38BDF8]"
         >
           {cls.course_code} — {cls.course_name} ({cls.class_parallel})
         </Link>
-        <ChevronRight className="h-3.5 w-3.5 text-[#CBD5E1]" aria-hidden="true" />
-        <span className="font-medium text-[#111827]">{assignment.title}</span>
+        <ChevronRight
+          className="h-3.5 w-3.5 text-[#CBD5E1] dark:text-[#475569]"
+          aria-hidden="true"
+        />
+        <span className="font-medium text-[#111827] dark:text-[#F1F5F9]">
+          {assignment.title}
+        </span>
       </nav>
 
       {/* Banner Feedback */}
@@ -290,8 +301,8 @@ export function StudentAssignmentSubmissionView({
           className={cn(
             "flex items-start gap-2 rounded-md border px-3.5 py-2.5 text-xs leading-5",
             banner.type === "error"
-              ? "border-[#C81E1E]/30 bg-[#FEF2F2] text-[#C81E1E]"
-              : "border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]"
+              ? "border-[#C81E1E]/30 bg-[#FEF2F2] text-[#C81E1E] dark:border-[#F87171]/35 dark:bg-[#2C1215] dark:text-[#FCA5A5]"
+              : "border-[#059669]/30 bg-[#ECFDF5] text-[#065F46] dark:border-[#34D399]/35 dark:bg-[#0A2920] dark:text-[#6EE7B7]"
           )}
         >
           {banner.type === "error" ? (
@@ -316,59 +327,59 @@ export function StudentAssignmentSubmissionView({
         {/* LEFT COLUMN (7 cols): Brief, File Soal & Validated Grade Report */}
         <div className="lg:col-span-7 flex flex-col gap-6">
           {/* Stitch D6 Assignment Brief Panel */}
-          <section className="flex flex-col gap-4 rounded-xl border border-[#DCE4EE] bg-white p-5 sm:p-6 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#606F86]">
-              <span className="font-semibold text-[#0B5AA2]">
+          <section className="flex flex-col gap-4 rounded-xl border border-[#DCE4EE] bg-white p-5 sm:p-6 shadow-sm dark:border-[#1E293B] dark:bg-[#111827]">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#606F86] dark:text-[#94A3B8]">
+              <span className="font-semibold text-[#0B5AA2] dark:text-[#38BDF8]">
                 {cls.course_code} • Kelas {cls.class_parallel}
               </span>
               {isDeadlineLocked ? (
                 <Badge variant="error">Tenggat Terkunci</Badge>
               ) : (
-                <span className="font-sans text-xs font-medium text-[#7A5D13]">
+                <span className="font-sans text-xs font-medium text-[#7A5D13] dark:text-[#FBBF24]">
                   Tenggat: {formatWibDateTime(assignment.due_date)}
                 </span>
               )}
             </div>
 
-            <h1 className="text-xl sm:text-[26px] font-bold tracking-tight text-[#111827]">
+            <h1 className="text-xl sm:text-[26px] font-bold tracking-tight text-[#111827] dark:text-[#F1F5F9]">
               {assignment.title}
             </h1>
 
             {assignment.instructions && (
-              <p className="whitespace-pre-line text-sm leading-relaxed text-[#334155]">
+              <p className="whitespace-pre-line text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
                 {assignment.instructions}
               </p>
             )}
 
             {/* Question Weight Monospace Chips */}
-            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#334155]">
-              <span className="text-[#606F86]">Bobot:</span>
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#334155] dark:text-[#CBD5E1]">
+              <span className="text-[#606F86] dark:text-[#94A3B8]">Bobot:</span>
               {assignment.question_weights.map((qw) => (
                 <span
                   key={qw.number}
-                  className="rounded-[6px] border border-[#DCE4EE] bg-[#F4F7FA] px-2 py-0.5 tabular-nums text-[#111827]"
+                  className="rounded-[6px] border border-[#DCE4EE] bg-[#F4F7FA] px-2 py-0.5 tabular-nums text-[#111827] dark:border-[#334155] dark:bg-[#162032] dark:text-[#F1F5F9]"
                 >
                   Soal {qw.number}: {qw.max_points} Poin
                 </span>
               ))}
-              <span className="rounded-[6px] border border-[#3288C8]/30 bg-[#EAF4FB] px-2 py-0.5 font-semibold tabular-nums text-[#0B5AA2]">
+              <span className="rounded-[6px] border border-[#3288C8]/30 bg-[#EAF4FB] px-2 py-0.5 font-semibold tabular-nums text-[#0B5AA2] dark:border-[#38BDF8]/35 dark:bg-[#0F2942] dark:text-[#38BDF8]">
                 Total: {assignment.max_score} Poin
               </span>
             </div>
 
             {/* Stitch D6 Attached File Soal Box */}
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#DCE4EE] bg-[#F4F7FA] p-3.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
               <div className="flex min-w-0 items-center gap-3">
                 <FileText
-                  className="h-[22px] w-[22px] shrink-0 text-[#0B5AA2]"
+                  className="h-[22px] w-[22px] shrink-0 text-[#0B5AA2] dark:text-[#38BDF8]"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
                 <div className="flex min-w-0 flex-col">
-                  <span className="truncate text-[13px] font-semibold text-[#111827]">
+                  <span className="truncate text-[13px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                     {extractFileNameFromPath(assignment.question_pdf_path)}
                   </span>
-                  <span className="font-mono text-xs text-[#606F86]">
+                  <span className="font-mono text-xs text-[#606F86] dark:text-[#94A3B8]">
                     File Soal Tugas • {cls.course_code}
                   </span>
                 </div>
@@ -386,7 +397,7 @@ export function StudentAssignmentSubmissionView({
                       url: questionSignedUrl,
                     });
                   }}
-                  className="inline-flex min-h-9 flex-1 sm:flex-none cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-white px-3 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#EEF2F7] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-9 flex-1 sm:flex-none cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-white px-3 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#EEF2F7] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#334155] dark:bg-[#162032] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
                 >
                   <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Pratinjau</span>
@@ -399,7 +410,7 @@ export function StudentAssignmentSubmissionView({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Unduh File Soal Tugas"
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0B5AA2] text-white transition-colors hover:bg-[#084782]"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0B5AA2] text-white transition-colors hover:bg-[#084782] dark:bg-[#1D6FBF] dark:hover:bg-[#2581D8]"
                   >
                     <Download
                       className="h-[18px] w-[18px]"
@@ -414,21 +425,23 @@ export function StudentAssignmentSubmissionView({
 
           {/* Stitch D6/M2: Rapor Evaluasi Tervalidasi Dosen */}
           {isValidated && submission ? (
-            <section className="animate-iee-fade-up overflow-hidden rounded-xl border border-[#DCE4EE] bg-white shadow-sm">
+            <section className="animate-iee-fade-up overflow-hidden rounded-xl border border-[#DCE4EE] bg-white shadow-sm dark:border-[#1E293B] dark:bg-[#111827]">
               {/* Emerald Verified Score Header */}
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#059669]/25 bg-[#ECFDF5]/70 px-5 py-4 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#059669]/25 bg-[#ECFDF5]/70 px-5 py-4 sm:px-6 dark:border-[#34D399]/30 dark:bg-[#0A2920]/85">
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2
-                    className="animate-iee-check-pop h-[22px] w-[22px] shrink-0 text-[#065F46]"
+                    className="animate-iee-check-pop h-[22px] w-[22px] shrink-0 text-[#065F46] dark:text-[#34D399]"
                     strokeWidth={2}
                     aria-hidden="true"
                   />
                   <div className="flex flex-col">
-                    <span className="text-[16px] font-bold text-[#065F46]">
+                    <span className="text-[16px] font-bold text-[#065F46] dark:text-[#6EE7B7]">
                       Telah Divalidasi Dosen
                     </span>
-                    <span className="text-xs text-[#065F46]/85">
-                      {lecturerName}
+                    <span className="text-xs text-[#065F46]/85 dark:text-[#A7F3D0]/85">
+                      {submission.validated_by_name
+                        ? `Divalidasi oleh ${submission.validated_by_name}`
+                        : lecturerName}
                       {submission.validated_at
                         ? ` • ${formatWibDateTime(submission.validated_at)}`
                         : ""}
@@ -437,10 +450,10 @@ export function StudentAssignmentSubmissionView({
                 </div>
 
                 <div className="flex items-baseline gap-2">
-                  <span className="text-xs font-semibold text-[#065F46]">
+                  <span className="text-xs font-semibold text-[#065F46] dark:text-[#6EE7B7]">
                     Nilai Akhir
                   </span>
-                  <span className="font-mono text-[24px] font-bold tabular-nums text-[#065F46]">
+                  <span className="font-mono text-[24px] font-bold tabular-nums text-[#065F46] dark:text-[#34D399]">
                     <AnimatedScore
                       value={submission.final_score ?? 0}
                       animateOnMount
@@ -452,11 +465,11 @@ export function StudentAssignmentSubmissionView({
               </div>
 
               {submission.lecturer_note && (
-                <div className="border-b border-[#DCE4EE] bg-[#F4F7FA] px-5 py-3.5 sm:px-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#606F86]">
+                <div className="border-b border-[#DCE4EE] bg-[#F4F7FA] px-5 py-3.5 sm:px-6 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#606F86] dark:text-[#94A3B8]">
                     Catatan Umum Dosen
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#334155]">
+                  <p className="mt-1 text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
                     {submission.lecturer_note}
                   </p>
                 </div>
@@ -464,7 +477,7 @@ export function StudentAssignmentSubmissionView({
 
               {/* Clean Divide-Y Per-Question Breakdown */}
               {feedbackItems.length > 0 && (
-                <div className="divide-y divide-[#DCE4EE]">
+                <div className="divide-y divide-[#DCE4EE] dark:divide-[#1E293B]">
                   {feedbackItems.map((item) => {
                     const topic = topicByQuestionKey.get(
                       normalizeQuestionKey(item.question_number)
@@ -472,11 +485,11 @@ export function StudentAssignmentSubmissionView({
                     const isFullScore = item.awarded_points >= item.max_points;
                     return (
                       <details key={item.question_number} open className="group">
-                        <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#F4F7FA]/55 sm:px-6">
-                          <span className="text-[15px] font-semibold text-[#111827]">
+                        <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#F4F7FA]/55 sm:px-6 dark:hover:bg-[#162032]/75">
+                          <span className="text-[15px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                             Soal {item.question_number}
                             {topic ? (
-                              <span className="font-normal text-[#606F86]">
+                              <span className="font-normal text-[#606F86] dark:text-[#94A3B8]">
                                 {" "}
                                 — {topic}
                               </span>
@@ -487,20 +500,20 @@ export function StudentAssignmentSubmissionView({
                               className={cn(
                                 "font-mono text-sm font-bold tabular-nums",
                                 isFullScore
-                                  ? "text-[#065F46]"
-                                  : "text-[#0B5AA2]"
+                                  ? "text-[#065F46] dark:text-[#34D399]"
+                                  : "text-[#0B5AA2] dark:text-[#38BDF8]"
                               )}
                             >
                               {item.awarded_points} / {item.max_points}
                             </span>
                             <ChevronDown
-                              className="h-4 w-4 text-[#606F86] transition-transform group-open:rotate-180"
+                              className="h-4 w-4 text-[#606F86] transition-transform group-open:rotate-180 dark:text-[#94A3B8]"
                               strokeWidth={1.75}
                               aria-hidden="true"
                             />
                           </div>
                         </summary>
-                        <div className="flex flex-col gap-2.5 px-5 pb-4 pt-0.5 text-sm leading-relaxed text-[#334155] sm:px-6">
+                        <div className="flex flex-col gap-2.5 px-5 pb-4 pt-0.5 text-sm leading-relaxed text-[#334155] sm:px-6 dark:text-[#CBD5E1]">
                           <AnimatedProgressBar
                             value={item.awarded_points}
                             max={item.max_points}
@@ -515,20 +528,20 @@ export function StudentAssignmentSubmissionView({
               )}
             </section>
           ) : submission ? (
-            <section className="animate-iee-fade-up flex items-start gap-3 rounded-xl border border-[#DCE4EE] bg-white px-5 py-4 sm:px-6 shadow-sm">
+            <section className="animate-iee-fade-up flex items-start gap-3 rounded-xl border border-[#DCE4EE] bg-white px-5 py-4 sm:px-6 shadow-sm dark:border-[#1E293B] dark:bg-[#111827]">
               <div className="relative mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
-                <span className="animate-iee-pulse-ring absolute inline-flex h-4 w-4 rounded-full bg-[#3288C8]/40" />
+                <span className="animate-iee-pulse-ring absolute inline-flex h-4 w-4 rounded-full bg-[#3288C8]/40 dark:bg-[#38BDF8]/40" />
                 <Clock
-                  className="relative h-5 w-5 text-[#0B5AA2]"
+                  className="relative h-5 w-5 text-[#0B5AA2] dark:text-[#38BDF8]"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <span className="text-[15px] font-semibold text-[#111827]">
+                <span className="text-[15px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                   Menunggu Validasi Dosen Pengampu
                 </span>
-                <p className="text-sm leading-relaxed text-[#606F86]">
+                <p className="text-sm leading-relaxed text-[#606F86] dark:text-[#94A3B8]">
                   Berkas jawaban Anda telah diterima dan sedang diproses. Nilai
                   akhir beserta rincian alasan per soal akan ditampilkan secara
                   otomatis setelah divalidasi dosen.
@@ -540,13 +553,13 @@ export function StudentAssignmentSubmissionView({
 
         {/* RIGHT COLUMN (5 cols): Stitch D6 Pengumpulan File & Riwayat Status */}
         <div className="lg:col-span-5">
-          <section className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white shadow-sm divide-y divide-[#DCE4EE]">
+          <section className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white shadow-sm divide-y divide-[#DCE4EE] dark:border-[#1E293B] dark:bg-[#111827] dark:divide-[#1E293B]">
             <div className="flex flex-col gap-5 p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE4EE] pb-3">
-                <h2 className="text-[16px] font-semibold text-[#111827]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE4EE] pb-3 dark:border-[#1E293B]">
+                <h2 className="text-[16px] font-semibold text-[#111827] dark:text-[#F1F5F9]">
                   Pengumpulan File
                 </h2>
-                <span className="font-mono text-xs tabular-nums text-[#606F86]">
+                <span className="font-mono text-xs tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                   Maks {assignment.max_pdf_size_mb} MB /{" "}
                   {assignment.max_pdf_pages} Hal
                 </span>
@@ -554,19 +567,19 @@ export function StudentAssignmentSubmissionView({
 
               {/* Uploaded File Strip */}
               {submission && (
-                <div className="flex flex-col gap-2.5 rounded-md border border-[#059669]/30 bg-[#ECFDF5]/45 p-3.5">
+                <div className="flex flex-col gap-2.5 rounded-md border border-[#059669]/30 bg-[#ECFDF5]/45 p-3.5 dark:border-[#34D399]/35 dark:bg-[#0A2920]/75">
                   <div className="flex items-start gap-2.5">
                     <FileCheck2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#059669] dark:text-[#34D399]"
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <span className="truncate font-mono text-xs font-semibold text-[#111827]">
+                      <span className="truncate font-mono text-xs font-semibold text-[#111827] dark:text-[#F1F5F9]">
                         {extractFileNameFromPath(submission.submission_pdf_path)}
                       </span>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] tabular-nums text-[#606F86]">
+                        <span className="font-mono text-[11px] tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                           {submission.file_size_bytes
                             ? `${formatFileSize(submission.file_size_bytes)} · `
                             : ""}
@@ -627,29 +640,29 @@ export function StudentAssignmentSubmissionView({
                     className={cn(
                       "group flex min-h-[116px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border border-dashed p-4 text-center transition-all duration-150",
                       isDraggingFile
-                        ? "scale-[1.015] border-[#0B5AA2] bg-[#EAF4FB] shadow-[0_0_0_3px_rgba(50,136,200,0.18)]"
+                        ? "scale-[1.015] border-[#0B5AA2] bg-[#EAF4FB] shadow-[0_0_0_3px_rgba(50,136,200,0.18)] dark:border-[#38BDF8] dark:bg-[#0F2942]"
                         : pdfCheck?.valid
-                          ? "animate-iee-scale-in border-[#059669]/50 bg-[#ECFDF5]/50"
+                          ? "animate-iee-scale-in border-[#059669]/50 bg-[#ECFDF5]/50 dark:border-[#34D399]/50 dark:bg-[#0A2920]/70"
                           : pdfCheck && !pdfCheck.valid
-                            ? "animate-iee-shake border-[#C81E1E]/50 bg-[#FEF2F2]"
-                            : "border-[#CBD5E1] bg-[#F4F7FA] hover:border-[#3288C8] hover:bg-[#EAF4FB]/50"
+                            ? "animate-iee-shake border-[#C81E1E]/50 bg-[#FEF2F2] dark:border-[#F87171]/50 dark:bg-[#2C1215]"
+                            : "border-[#CBD5E1] bg-[#F4F7FA] hover:border-[#3288C8] hover:bg-[#EAF4FB]/50 dark:border-[#334155] dark:bg-[#0F172A] dark:hover:border-[#38BDF8] dark:hover:bg-[#0F2942]/60"
                     )}
                   >
                     {isValidating ? (
                       <Loader2
-                        className="h-5 w-5 animate-spin text-[#0B5AA2]"
+                        className="h-5 w-5 animate-spin text-[#0B5AA2] dark:text-[#38BDF8]"
                         aria-hidden="true"
                       />
                     ) : pdfCheck?.valid ? (
                       <CheckCircle2
-                        className="animate-iee-check-pop h-5 w-5 text-[#059669]"
+                        className="animate-iee-check-pop h-5 w-5 text-[#059669] dark:text-[#34D399]"
                         strokeWidth={2}
                         aria-hidden="true"
                       />
                     ) : (
                       <FileUp
                         className={cn(
-                          "h-5 w-5 text-[#0B5AA2] transition-transform duration-150",
+                          "h-5 w-5 text-[#0B5AA2] transition-transform duration-150 dark:text-[#38BDF8]",
                           isDraggingFile
                             ? "-translate-y-1 scale-110"
                             : "group-hover:-translate-y-0.5"
@@ -658,7 +671,7 @@ export function StudentAssignmentSubmissionView({
                         aria-hidden="true"
                       />
                     )}
-                    <span className="text-[13px] font-medium text-[#111827]">
+                    <span className="text-[13px] font-medium text-[#111827] dark:text-[#F1F5F9]">
                       {selectedFile
                         ? selectedFile.name
                         : submission
@@ -667,16 +680,16 @@ export function StudentAssignmentSubmissionView({
                     </span>
 
                     {pdfCheck?.valid ? (
-                      <span className="font-mono text-[11px] tabular-nums text-[#065F46]">
+                      <span className="font-mono text-[11px] tabular-nums text-[#065F46] dark:text-[#34D399]">
                         {pdfCheck.pageCount} Hal · {pdfCheck.formattedSize} ·
                         Valid
                       </span>
                     ) : pdfCheck && !pdfCheck.valid ? (
-                      <span className="text-xs text-[#C81E1E]">
+                      <span className="text-xs text-[#C81E1E] dark:text-[#FCA5A5]">
                         {pdfCheck.message}
                       </span>
                     ) : (
-                      <span className="text-xs text-[#606F86]">
+                      <span className="text-xs text-[#606F86] dark:text-[#94A3B8]">
                         Validasi ukuran &amp; halaman otomatis di browser
                         sebelum unggah.
                       </span>
@@ -693,7 +706,7 @@ export function StudentAssignmentSubmissionView({
                   </label>
 
                   {isPastDue && assignment.allow_late_submission && (
-                    <p className="rounded-md border border-[#C9A236]/40 bg-[#FDF8E8] px-3 py-2 text-xs text-[#7A5D13]">
+                    <p className="rounded-md border border-[#C9A236]/40 bg-[#FDF8E8] px-3 py-2 text-xs text-[#7A5D13] dark:border-[#FBBF24]/35 dark:bg-[#2A2210] dark:text-[#FBBF24]">
                       Tenggat waktu telah lewat. Unggahan tetap diterima dengan
                       label <span className="font-semibold">Terlambat</span>.
                     </p>
@@ -728,7 +741,7 @@ export function StudentAssignmentSubmissionView({
                   {isSubmitting && <ShimmerBar />}
                 </form>
               ) : isDeadlineLocked ? (
-                <div className="flex items-start gap-2 rounded-md border border-[#C81E1E]/30 bg-[#FEF2F2] px-3 py-2.5 text-xs text-[#C81E1E]">
+                <div className="flex items-start gap-2 rounded-md border border-[#C81E1E]/30 bg-[#FEF2F2] px-3 py-2.5 text-xs text-[#C81E1E] dark:border-[#F87171]/35 dark:bg-[#2C1215] dark:text-[#FCA5A5]">
                   <Lock
                     className="mt-0.5 h-4 w-4 shrink-0"
                     strokeWidth={1.75}
@@ -740,7 +753,7 @@ export function StudentAssignmentSubmissionView({
                   </span>
                 </div>
               ) : (
-                <div className="rounded-md border border-[#059669]/30 bg-[#ECFDF5]/60 px-3 py-2.5 text-xs text-[#065F46]">
+                <div className="rounded-md border border-[#059669]/30 bg-[#ECFDF5]/60 px-3 py-2.5 text-xs text-[#065F46] dark:border-[#34D399]/35 dark:bg-[#0A2920] dark:text-[#6EE7B7]">
                   Pengumpulan terkunci karena nilai akhir telah divalidasi oleh
                   dosen pengampu.
                 </div>
@@ -748,8 +761,8 @@ export function StudentAssignmentSubmissionView({
             </div>
 
             {/* 3-Step Compact Progress Timeline */}
-            <div className="bg-[#F4F7FA]/60 px-4 py-4 sm:px-5">
-              <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#606F86]">
+            <div className="bg-[#F4F7FA]/60 px-4 py-4 sm:px-5 dark:bg-[#0F172A]/80">
+              <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#606F86] dark:text-[#94A3B8]">
                 Riwayat Status
               </p>
               <ol className="flex flex-col gap-3">
@@ -759,16 +772,16 @@ export function StudentAssignmentSubmissionView({
                       "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
                       submission
                         ? "bg-[#059669] text-white"
-                        : "border border-[#CBD5E1] bg-white text-[#606F86]"
+                        : "border border-[#CBD5E1] bg-white text-[#606F86] dark:border-[#334155] dark:bg-[#162032] dark:text-[#94A3B8]"
                     )}
                   >
                     <Check className="h-3 w-3" strokeWidth={2.25} aria-hidden="true" />
                   </span>
                   <div className="flex flex-col">
-                    <span className="text-xs font-semibold text-[#111827]">
+                    <span className="text-xs font-semibold text-[#111827] dark:text-[#F1F5F9]">
                       File Terkumpul
                     </span>
-                    <span className="font-mono text-[11px] tabular-nums text-[#606F86]">
+                    <span className="font-mono text-[11px] tabular-nums text-[#606F86] dark:text-[#94A3B8]">
                       {submission
                         ? formatWibDateTime(submission.submitted_at)
                         : "Belum ada file dikumpulkan"}
@@ -784,7 +797,7 @@ export function StudentAssignmentSubmissionView({
                         ? "bg-[#059669] text-white"
                         : submission
                           ? "bg-[#3288C8] text-white"
-                          : "border border-[#CBD5E1] bg-white text-[#606F86]"
+                          : "border border-[#CBD5E1] bg-white text-[#606F86] dark:border-[#334155] dark:bg-[#162032] dark:text-[#94A3B8]"
                     )}
                   >
                     {isValidated ? (
@@ -794,10 +807,10 @@ export function StudentAssignmentSubmissionView({
                     )}
                   </span>
                   <div className="flex flex-col">
-                    <span className="text-xs font-semibold text-[#111827]">
+                    <span className="text-xs font-semibold text-[#111827] dark:text-[#F1F5F9]">
                       Menunggu Validasi Dosen
                     </span>
-                    <span className="text-[11px] text-[#606F86]">
+                    <span className="text-[11px] text-[#606F86] dark:text-[#94A3B8]">
                       {isValidated
                         ? `Selesai divalidasi oleh ${lecturerName}`
                         : submission
@@ -813,7 +826,7 @@ export function StudentAssignmentSubmissionView({
                       "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
                       isValidated
                         ? "bg-[#059669] text-white"
-                        : "border border-[#CBD5E1] bg-white text-[#606F86]"
+                        : "border border-[#CBD5E1] bg-white text-[#606F86] dark:border-[#334155] dark:bg-[#162032] dark:text-[#94A3B8]"
                     )}
                   >
                     <Check className="h-3 w-3" strokeWidth={2.25} aria-hidden="true" />
@@ -822,7 +835,9 @@ export function StudentAssignmentSubmissionView({
                     <span
                       className={cn(
                         "text-xs font-semibold",
-                        isValidated ? "text-[#065F46]" : "text-[#606F86]"
+                        isValidated
+                          ? "text-[#065F46] dark:text-[#34D399]"
+                          : "text-[#606F86] dark:text-[#94A3B8]"
                       )}
                     >
                       Nilai Dipublikasikan
@@ -830,7 +845,9 @@ export function StudentAssignmentSubmissionView({
                     <span
                       className={cn(
                         "font-mono text-[11px] tabular-nums",
-                        isValidated ? "text-[#065F46]" : "text-[#606F86]"
+                        isValidated
+                          ? "text-[#065F46] dark:text-[#34D399]"
+                          : "text-[#606F86] dark:text-[#94A3B8]"
                       )}
                     >
                       {isValidated && submission
@@ -855,13 +872,13 @@ export function StudentAssignmentSubmissionView({
         <DialogContent className="h-[92dvh] w-[calc(100vw-1rem)] max-w-5xl p-0 sm:h-[88vh] sm:w-[92vw]">
           {pdfModal && (
             <>
-              <DialogHeader className="shrink-0 bg-white">
+              <DialogHeader className="shrink-0 bg-white dark:bg-[#111827]">
                 <DialogTitle className="line-clamp-2">
                   {pdfModal.title}
                 </DialogTitle>
                 <DialogDescription>{pdfModal.subtitle}</DialogDescription>
               </DialogHeader>
-              <div className="min-h-0 flex-1 bg-[#F4F7FA] p-3">
+              <div className="min-h-0 flex-1 bg-[#F4F7FA] p-3 dark:bg-[#0B1120]">
                 <ResponsivePdfViewer
                   fileUrl={pdfModal.url}
                   title={pdfModal.title}

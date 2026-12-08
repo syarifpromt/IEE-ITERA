@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ============================================================================
  * IEE ITERA — Refined Stitch MCP Design System + Production Ergonomics
  * Official Stitch MCP Palette (projects/2014895824117797046):
@@ -15,11 +17,27 @@
  * ============================================================================ */
 
 :root {
+  color-scheme: light;
   --background: #f4f7fa;
   --foreground: #111827;
   --surface: #ffffff;
+  --surface-elevated: #ffffff;
   --surface-stage: #e4ecf4;
   --surface-muted: #eef2f7;
+  --outline: #cbd5e1;
+  --outline-variant: #dce4ee;
+  --on-surface: #111827;
+  --on-surface-variant: #334155;
+  --on-surface-muted: #606f86;
+
+  --cerulean-tint: #eaf4fb;
+  --on-cerulean-tint: #0b5aa2;
+  --gold-tint: #fdf8e8;
+  --on-gold-tint: #7a5d13;
+  --error-tint: #fef2f2;
+  --on-error-tint: #c81e1e;
+  --success-tint: #ecfdf5;
+  --on-success-tint: #065f46;
 
   --card: #ffffff;
   --card-foreground: #111827;
@@ -53,43 +71,92 @@
   --ease-gentle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.dark {
+  color-scheme: dark;
+  --background: #0b1120;
+  --foreground: #f1f5f9;
+  --surface: #111827;
+  --surface-elevated: #162032;
+  --surface-stage: #0f172a;
+  --surface-muted: #1e293b;
+  --outline: #334155;
+  --outline-variant: #1e293b;
+  --on-surface: #f1f5f9;
+  --on-surface-variant: #cbd5e1;
+  --on-surface-muted: #94a3b8;
+
+  --cerulean-tint: #0f2942;
+  --on-cerulean-tint: #38bdf8;
+  --gold-tint: #2a2210;
+  --on-gold-tint: #fbbf24;
+  --error-tint: #2c1215;
+  --on-error-tint: #f87171;
+  --success-tint: #0a2920;
+  --on-success-tint: #34d399;
+
+  --card: #111827;
+  --card-foreground: #f1f5f9;
+  --popover: #162032;
+  --popover-foreground: #f1f5f9;
+
+  --primary: #1d6fbf;
+  --primary-hover: #2581d8;
+  --primary-foreground: #ffffff;
+
+  --secondary: #1e293b;
+  --secondary-foreground: #f1f5f9;
+
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+
+  --accent: #0f2942;
+  --accent-foreground: #38bdf8;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: #1e293b;
+  --input: #334155;
+  --ring: #38bdf8;
+}
+
 @theme inline {
-  /* Official Stitch MCP Core & Surface Tokens */
+  /* Official Stitch MCP Core & Surface Tokens (Light & Dark Adaptive) */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-surface: #ffffff;
-  --color-surface-stage: #e4ecf4;
-  --color-surface-muted: #eef2f7;
-  --color-outline: #cbd5e1;
-  --color-outline-variant: #dce4ee;
-  --color-on-surface: #111827;
-  --color-on-surface-variant: #334155;
-  --color-on-surface-muted: #606f86;
+  --color-surface: var(--surface);
+  --color-surface-stage: var(--surface-stage);
+  --color-surface-muted: var(--surface-muted);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-on-surface-muted: var(--on-surface-muted);
 
   /* Official Stitch MCP Brand & Semantic Tokens */
-  --color-primary: #0b5aa2;
-  --color-primary-hover: #084782;
-  --color-primary-foreground: #ffffff;
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
   --color-on-primary: #ffffff;
 
   --color-cerulean: #3288c8;
-  --color-cerulean-tint: #eaf4fb;
+  --color-cerulean-tint: var(--cerulean-tint);
   --color-on-cerulean: #1b1b1b;
-  --color-on-cerulean-tint: #0b5aa2;
+  --color-on-cerulean-tint: var(--on-cerulean-tint);
 
   --color-gold: #c9a236;
-  --color-gold-tint: #fdf8e8;
-  --color-on-gold-tint: #7a5d13;
+  --color-gold-tint: var(--gold-tint);
+  --color-on-gold-tint: var(--on-gold-tint);
 
   --color-error: #c81e1e;
-  --color-error-tint: #fef2f2;
+  --color-error-tint: var(--error-tint);
   --color-on-error: #ffffff;
-  --color-on-error-tint: #c81e1e;
+  --color-on-error-tint: var(--on-error-tint);
 
   --color-success: #059669;
-  --color-success-tint: #ecfdf5;
+  --color-success-tint: var(--success-tint);
   --color-on-success: #1c1c1c;
-  --color-on-success-tint: #065f46;
+  --color-on-success-tint: var(--on-success-tint);
 
   /* shadcn/ui Semantic Aliases */
   --color-card: var(--card);
@@ -225,6 +292,11 @@
   ::selection {
     background-color: #eaf4fb;
     color: #0b5aa2;
+  }
+
+  .dark ::selection {
+    background-color: #173a5e;
+    color: #7dd3fc;
   }
 }
 
@@ -417,6 +489,84 @@
   animation: iee-dialog-out 140ms var(--ease-snappy) both;
 }
 
+@keyframes iee-flash-cerulean-dark {
+  0% {
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.32);
+    background-color: #153252;
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+    background-color: #0f172a;
+  }
+}
+
+@keyframes iee-cloud-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-2.5px, -1px, 0);
+  }
+}
+
+@keyframes iee-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes iee-theme-ripple {
+  from {
+    clip-path: circle(
+      0px at var(--theme-ripple-x, 50%) var(--theme-ripple-y, 28px)
+    );
+  }
+  to {
+    clip-path: circle(
+      var(--theme-ripple-r, 150vmax) at var(--theme-ripple-x, 50%)
+        var(--theme-ripple-y, 28px)
+    );
+  }
+}
+
+.dark .animate-iee-flash {
+  animation: iee-flash-cerulean-dark 520ms var(--ease-gentle) both;
+}
+
+.animate-iee-cloud-drift {
+  animation: iee-cloud-drift 4.6s ease-in-out infinite;
+}
+
+.animate-iee-star-twinkle {
+  animation: iee-star-twinkle 2.4s ease-in-out infinite;
+}
+
+.animate-iee-star-twinkle-delayed {
+  animation: iee-star-twinkle 3.1s ease-in-out 0.9s infinite;
+}
+
+@keyframes iee-hero-photo-reveal {
+  from {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-iee-hero-photo {
+  animation: iee-hero-photo-reveal 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .hover-lift-subtle {
   transition:
     transform 180ms var(--ease-spring),
@@ -429,6 +579,48 @@
   box-shadow: 0 8px 20px rgba(11, 90, 162, 0.08);
 }
 
+.dark .hover-lift-subtle:hover {
+  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.5);
+}
+
+/* ============================================================================
+ * Circular Ripple Reveal Engine (View Transitions API + Smooth Fallback)
+ * ============================================================================ */
+html.iee-theme-vt *,
+html.iee-theme-vt *::before,
+html.iee-theme-vt *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+  animation: iee-theme-ripple 540ms var(--ease-spring) forwards;
+}
+
+html.iee-theme-crossfade,
+html.iee-theme-crossfade body,
+html.iee-theme-crossfade header,
+html.iee-theme-crossfade aside,
+html.iee-theme-crossfade nav,
+html.iee-theme-crossfade section,
+html.iee-theme-crossfade article,
+html.iee-theme-crossfade div {
+  transition:
+    background-color 280ms ease,
+    border-color 280ms ease,
+    color 280ms ease !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-iee-fade-up,
   .animate-iee-fade-in,
@@ -438,14 +630,43 @@
   .animate-iee-shake,
   .animate-iee-flash,
   .animate-iee-pulse-ring,
+  .animate-iee-cloud-drift,
+  .animate-iee-star-twinkle,
+  .animate-iee-star-twinkle-delayed,
+  .animate-iee-hero-photo,
   .iee-dialog-overlay[data-state="open"],
   .iee-dialog-overlay[data-state="closed"],
   .iee-dialog-content[data-state="open"],
-  .iee-dialog-content[data-state="closed"] {
+  .iee-dialog-content[data-state="closed"],
+  ::view-transition-new(root) {
     animation: none !important;
   }
 
   .hover-lift-subtle:hover {
     transform: none !important;
+  }
+}
+
+/* ============================================================================
+ * Print Media Engine — Kartu Jadwal Ujian Mahasiswa TI ITERA (Light Ink-Safe)
+ * ============================================================================ */
+.iee-print-only {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    background-color: #ffffff !important;
+    color: #111827 !important;
+    font-size: 12px !important;
+  }
+
+  .iee-no-print {
+    display: none !important;
+  }
+
+  .iee-print-only {
+    display: block !important;
   }
 }
