@@ -5,7 +5,7 @@
 <br />
 <br />
 
-Platform informasi akademik terpusat, penjadwalan kuliah & ujian anti-bentrok, ruang kelas digital kolaboratif (*Team Teaching*), serta asisten evaluasi tugas berbasis **Kecerdasan Buatan Multimodal (*Vision AI*)** yang dirancang responsif dalam **Light & Dark Mode** pada perangkat **Desktop maupun Mobile** untuk ekosistem **Program Studi Teknik Industri, Institut Teknologi Sumatera (ITERA)**.
+Platform informasi akademik terpusat, penjadwalan kuliah & ujian anti-bentrok, ruang kelas digital kolaboratif (*Team Teaching*), serta asisten evaluasi tugas berbasis **Kecerdasan Buatan Multimodal (*Vision AI*)** yang dirancang responsif dalam **Mode Siang (*Light*) & Mode Malam (*Dark*)** pada perangkat **Desktop maupun Mobile** untuk ekosistem **Program Studi Teknik Industri, Institut Teknologi Sumatera (ITERA)**.
 
 ![Status](https://img.shields.io/badge/Status-Prototipe_Fungsional-F59E0B?style=flat-square)
 [![Next.js](https://img.shields.io/badge/Next.js-Web_Platform-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
@@ -15,8 +15,8 @@ Platform informasi akademik terpusat, penjadwalan kuliah & ujian anti-bentrok, r
 [![Vision AI](https://img.shields.io/badge/Multimodal_AI-Assisted_Grading-6366F1?style=flat-square)](#alur-evaluasi-berbantuan-ai)
 
 [Tentang Proyek](#tentang-proyek) •
-[Tampilan Desktop](#tampilan-desktop--light--dark-mode) •
-[Tampilan Mobile](#tampilan-mobile--light--dark-mode) •
+[Galeri Desktop (Siang & Malam)](#tampilan-desktop--perbandingan-11-siang--malam) •
+[Galeri Mobile (Siang & Malam)](#tampilan-mobile--perbandingan-11-siang--malam) •
 [Fitur Unggulan](#fitur-unggulan) •
 [Alur Evaluasi AI](#alur-evaluasi-berbantuan-ai) •
 [Peran & Integritas](#peran-pengguna--integritas-akademik) •
@@ -37,7 +37,7 @@ Melalui **IEE ITERA**, empat pilar kegiatan akademik disatukan ke dalam satu pla
 
 1. **Pusat Informasi & Penjadwalan Akademik Terpadu** — Menyajikan jadwal kuliah paralel lintas semester (Semester 1–8), arsip Berita Acara resmi Prodi, manajemen master ruangan kampus, serta jadwal ujian **UTS & UAS** yang dilengkapi mesin pendeteksi bentrok jadwal dan impor massal dokumen **Excel (`.xlsx`)**.
 2. **Jadwal Pribadi Terpersonalisasi** — Menyinkronkan otomatis jadwal kuliah mingguan, beban SKS aktif, pengingat sesi hari ini, serta kartu jadwal ujian UTS/UAS lengkap dengan hitung mundur (`H-hari`) bagi setiap Mahasiswa dan Dosen.
-3. **Ruang Kelas Digital Kolaboratif (*Team Teaching* & QR Code)** — Mendukung pengelolaan kelas bersama oleh tim dosen (**Koordinator** & **Pengajar**), direktori anggota kelas berprivasi terjaga, distribusi modul pertemuan, serta undangan gabung kelas instan melalui **QR Code** berfitur *Mode Proyektor*.
+3. **Ruang Kelas Digital Kolaboratif (*Team Teaching* & QR Code)** — Mendukung pengelolaan kelas bersama oleh tim dosen (**Koordinator** & **Tim Pengajar**), direktori anggota kelas berprivasi terjaga, distribusi modul pertemuan, serta undangan gabung kelas instan melalui **QR Code** berfitur *Mode Proyektor*.
 4. **Evaluasi Tugas Berbantuan AI (*Human-in-the-Loop*)** — Memanfaatkan *Multimodal Vision AI* untuk menyusun draf skor dan alasan penilaian per nomor soal secara cepat, dengan tetap menempatkan **keputusan serta validasi nilai akhir 100% di tangan Dosen Pengampu**.
 
 > [!IMPORTANT]
@@ -47,56 +47,79 @@ Melalui **IEE ITERA**, empat pilar kegiatan akademik disatukan ke dalam satu pla
 
 ## Pratinjau Antarmuka
 
-Seluruh halaman **IEE ITERA** mengusung pendekatan **Dual-Ergonomics & Adaptive Day/Night Theme**: memaksimalkan produktivitas layar lebar pada **Desktop** sekaligus beradaptasi menjadi antarmuka sentuh satu tangan (*thumb-zone*) pada **Mobile**, dilengkapi sakelar kapsul **Mode Siang (Light)** dan **Mode Malam (Dark)** interaktif di seluruh halaman.
+Seluruh antarmuka **IEE ITERA** dirancang dengan pendekatan **Dual-Ergonomics & Konsistensi Tema 1:1**: setiap halaman mendukung penuh **Mode Siang (*Light Mode*)** dan **Mode Malam (*Dark Mode*)** melalui sakelar kapsul Matahari/Bulan interaktif, baik pada layar lebar **Desktop** maupun tampilan sentuh **Mobile**.
 
-### Tampilan Desktop — Light & Dark Mode
+### Tampilan Desktop — Perbandingan 1:1 Siang & Malam
 
 #### 1. Portal Informasi Akademik Publik & Panorama Kampus ITERA
 | Mode Siang (*Light Mode*) | Mode Malam (*Dark Mode*) |
 | :---: | :---: |
-| ![Portal Akademik Publik Light Mode](./docs/screenshots/desktop-01-portal-light.png) | ![Portal Akademik Publik Dark Mode](./docs/screenshots/desktop-02-portal-dark.png) |
-| *Tampilan cerah dengan panorama Gerbang Utama ITERA, sakelar kapsul Matahari, serta penyaringan jadwal lintas semester & kelas paralel (`RA–RD`).* | *Tampilan Mode Malam (Twilight Slate-Navy) dengan sakelar kapsul Bulan & Bintang yang nyaman di mata saat diakses pada malam hari.* |
+| ![Portal Akademik Publik Mode Siang](./docs/screenshots/desktop-01-portal-light.png) | ![Portal Akademik Publik Mode Malam](./docs/screenshots/desktop-01-portal-dark.png) |
 
-#### 2. Ruang Validasi Koreksi AI *Split-Screen* (Dosen)
-| Mode Siang (*Light Mode*) | Mode Malam (*Dark Mode* + Peredup Kertas PDF) |
+> *Halaman publik jadwal mata kuliah aktif lintas semester (1–8) dan kelas paralel (`RA–RD`) dengan panorama Gerbang Utama ITERA serta akses Arsip Berita Acara resmi Prodi.*
+
+#### 2. Autentikasi Kampus & Visual Gedung Labtek 2 ITERA
+| Mode Siang (*Light Mode*) | Mode Malam (*Dark Mode*) |
 | :---: | :---: |
-| ![Validasi Koreksi AI Split-Screen Light Mode](./docs/screenshots/desktop-03-validasi-ai-light.png) | ![Validasi Koreksi AI Split-Screen Dark Mode](./docs/screenshots/desktop-04-validasi-ai-dark.png) |
-| *Kanvas dokumen PDF jawaban mahasiswa berdampingan dengan draf rincian skor Vision AI per butir soal dan indikator bar capaian poin.* | *Mode Malam ergonomis dilengkapi fitur **Redupkan Kertas** pada penampil PDF agar Dosen tidak silau saat memeriksa banyak berkas tugas.* |
+| ![Autentikasi Kampus Mode Siang](./docs/screenshots/desktop-02-login-light.png) | ![Autentikasi Kampus Mode Malam](./docs/screenshots/desktop-02-login-dark.png) |
 
-#### 3. Ekosistem Akademik, Penjadwalan, & Kolaborasi Kelas (Desktop)
+> *Halaman masuk dan pendaftaran civitas akademika dengan visual Gedung Laboratorium Teknik 2 ITERA serta deteksi otomatis peran Mahasiswa (`@student.itera.ac.id`) dan Dosen (`@itera.ac.id`).*
 
-| Autentikasi Kampus & Visual Gedung Labtek 2 *(Light)* | Ruang Kelas 3-Tab & Kolaborasi *Team Teaching* *(Light)* |
+#### 3. Ruang Kelas Digital 3-Tab & Kolaborasi *Team Teaching*
+| Mode Siang (*Light Mode*) | Mode Malam (*Dark Mode*) |
 | :---: | :---: |
-| ![Autentikasi Kampus ITERA](./docs/screenshots/desktop-05-login-labtek-light.png) | ![Ruang Kelas Digital & Team Teaching](./docs/screenshots/desktop-06-ruang-kelas-anggota-light.png) |
-| *Halaman masuk dengan visual Gedung Laboratorium Teknik 2 ITERA dan deteksi otomatis peran Mahasiswa/Dosen dari domain email kampus.* | *Ruang kelas 3-tab (`Materi & Modul`, `Tugas & Evaluasi`, `Anggota`) yang menampilkan Tim Dosen Pengampu beserta daftar peserta kelas.* |
+| ![Ruang Kelas Digital Mode Siang](./docs/screenshots/desktop-03-kelas-light.png) | ![Ruang Kelas Digital Mode Malam](./docs/screenshots/desktop-03-kelas-dark.png) |
 
-| Undang Kelas via QR Code & Mode Proyektor *(Dark)* | Panel Pengelola Prodi, UTS/UAS, & Impor Excel *(Light)* |
-| :---: | :---: |
-| ![Modal QR Code Kelas Dark Mode](./docs/screenshots/desktop-09-modal-qr-dark.png) | ![Panel Manajemen Akademik Prodi](./docs/screenshots/desktop-08-panel-prodi-light.png) |
-| *Dialog undangan kelas instan dengan matriks QR Code tajam, kode gabung manual, unduh gambar QR, dan **Mode Proyektor** di ruang kuliah.* | *Ruang kelola terpusat Admin Prodi untuk Jadwal Kuliah, Jadwal UTS/UAS, Master Ruangan, pembaruan massal via **Excel (`.xlsx`)**, dan Berita Acara.* |
+> *Ruang kelas paralel dengan 3 tab terstruktur (`Materi & Modul`, `Tugas & Evaluasi`, `Anggota`), menampilkan susunan **Tim Dosen Pengampu** (*Koordinator* & *Tim Pengajar*) beserta daftar peserta kelas.*
 
-| Jadwal Kuliah Pribadi & Kartu Ujian UTS/UAS *(Dark)* | Rapor Nilai Tervalidasi & Capaian Poin Mahasiswa *(Dark)* |
+#### 4. Undangan Kelas Instan via QR Code & Mode Proyektor
+| Mode Siang (*Light Mode*) | Mode Malam (*Dark Mode*) |
 | :---: | :---: |
-| ![Jadwal Kuliah & Ujian UTS/UAS Mahasiswa Dark Mode](./docs/screenshots/desktop-07-jadwal-ujian-dark.png) | ![Rapor Nilai Tervalidasi Mahasiswa Dark Mode](./docs/screenshots/desktop-10-rapor-mahasiswa-dark.png) |
-| *Ringkasan SKS aktif, jadwal ujian UTS/UAS terpersonalisasi dengan penanda hitung mundur (`H-1`), sifat ujian, ruangan, & cetak kartu jadwal.* | *Rapor hasil evaluasi mahasiswa berisi nilai akhir tervalidasi Dosen, bar pencapaian skor per nomor soal, catatan umpan balik, & riwayat status.* |
+| ![Modal QR Code Kelas Mode Siang](./docs/screenshots/desktop-04-qr-light.png) | ![Modal QR Code Kelas Mode Malam](./docs/screenshots/desktop-04-qr-dark.png) |
+
+> *Dialog pembagian akses kelas menggunakan matriks QR Code tajam, kode gabung manual 6 karakter, salin tautan undangan otomatis, unduh gambar QR, dan tampilan **Mode Proyektor**.*
+
+#### 5. Ruang Validasi Koreksi AI *Split-Screen* (Dosen)
+| Mode Siang (*Light Mode*) | Mode Malam (*Dark Mode*) |
+| :---: | :---: |
+| ![Validasi Koreksi AI Split-Screen Mode Siang](./docs/screenshots/desktop-05-validasi-ai-light.png) | ![Validasi Koreksi AI Split-Screen Mode Malam](./docs/screenshots/desktop-05-validasi-ai-dark.png) |
+
+> *Ruang kerja dua panel Dosen: penampil PDF jawaban mahasiswa (dilengkapi fitur **Redupkan Kertas** pada Mode Malam) berdampingan dengan draf skor Vision AI per butir soal, bar capaian poin, dan tombol publikasi nilai.*
+
+#### 6. Panel Pengelola Prodi, Jadwal UTS/UAS, & Impor Excel Anti-Bentrok
+| Mode Siang (*Light Mode*) | Mode Malam (*Dark Mode*) |
+| :---: | :---: |
+| ![Panel Pengelola Prodi Mode Siang](./docs/screenshots/desktop-06-prodi-light.png) | ![Panel Pengelola Prodi Mode Malam](./docs/screenshots/desktop-06-prodi-dark.png) |
+
+> *Ruang kelola terpusat Admin Prodi untuk memperbarui Jadwal Kuliah paralel, Jadwal Ujian UTS/UAS, Master Ruangan, unggah jadwal massal via **Excel (`.xlsx`)** berfitur deteksi bentrok, dan Berita Acara.*
+
+#### 7. Jadwal Kuliah Pribadi & Kartu Ujian UTS/UAS
+| Mode Siang (*Light Mode*) | Mode Malam (*Dark Mode*) |
+| :---: | :---: |
+| ![Jadwal Kuliah & Ujian UTS/UAS Mode Siang](./docs/screenshots/desktop-07-jadwal-light.png) | ![Jadwal Kuliah & Ujian UTS/UAS Mode Malam](./docs/screenshots/desktop-07-jadwal-dark.png) |
+
+> *Halaman jadwal terpersonalisasi yang merangkum beban SKS aktif, agenda ujian UTS/UAS sesuai kelas yang diikuti, indikator hitung mundur (`Besok H-1`), sifat ujian, ruangan, serta fitur cetak kartu jadwal ujian.*
+
+#### 8. Rapor Nilai Tervalidasi & Rincian Capaian Poin Mahasiswa
+| Mode Siang (*Light Mode*) | Mode Malam (*Dark Mode*) |
+| :---: | :---: |
+| ![Rapor Nilai Mahasiswa Mode Siang](./docs/screenshots/desktop-08-rapor-light.png) | ![Rapor Nilai Mahasiswa Mode Malam](./docs/screenshots/desktop-08-rapor-dark.png) |
+
+> *Halaman tugas mahasiswa setelah divalidasi Dosen: menampilkan nilai akhir resmi (`88 / 100`), catatan evaluasi umum Dosen, bar capaian poin pada masing-masing nomor soal, dan riwayat waktu pengumpulan.*
 
 ---
 
-### Tampilan Mobile — Light & Dark Mode
+### Tampilan Mobile — Perbandingan 1:1 Siang & Malam
 
-Pada layar ponsel pintar, tabel lebar dan panel ganda otomatis beradaptasi menjadi kartu ringkas, kontrol *segmented tabs*, bilah aksi bawah (*sticky bottom bar*), serta navigasi 4 menu utama yang ramah jangkauan ibu jari:
+Pada layar ponsel pintar, keempat alur utama di bawah ini ditampilkan dalam perbandingan **1:1 identik** antara **Mode Siang** (baris atas) dan **Mode Malam** (baris bawah) lengkap dengan navigasi bawah 4 menu yang ramah jangkauan ibu jari:
 
-#### Mode Siang (*Mobile Light Mode*)
-| Portal Akademik | Ruang Kelas & Tombol QR | Validasi AI Dosen | Jadwal & Ujian UTS/UAS |
+| 1. Portal Akademik | 2. Kelas & *Team Teaching* | 3. Validasi AI Dosen | 4. Jadwal & Ujian UTS/UAS |
 | :---: | :---: | :---: | :---: |
-| ![Portal Mobile Light](./docs/screenshots/mobile-01-portal-light.png) | ![Kelas Mobile Light](./docs/screenshots/mobile-02-kelas-light.png) | ![Validasi AI Mobile Light](./docs/screenshots/mobile-03-validasi-ai-light.png) | ![Jadwal Ujian Mobile Light](./docs/screenshots/mobile-04-jadwal-ujian-light.png) |
-| *Banner ringkas kampus, tab Jadwal/Berita Acara, & kartu mata kuliah.* | *Kode kelas, tombol `Bagikan QR`, kartu tugas, & navigasi bawah.* | *Tab `Draf Skor` per soal & bilah bawah `Validasi Nilai`.* | *Ringkasan SKS, kartu ujian `Besok (H-1)`, & navigasi bawah.* |
-
-#### Mode Malam (*Mobile Dark Mode*)
-| Portal Akademik | Anggota & *Team Teaching* | Validasi AI Dosen | Rapor Nilai Mahasiswa |
-| :---: | :---: | :---: | :---: |
-| ![Portal Mobile Dark](./docs/screenshots/mobile-05-portal-dark.png) | ![Kelas Anggota Mobile Dark](./docs/screenshots/mobile-06-kelas-dark.png) | ![Validasi AI Mobile Dark](./docs/screenshots/mobile-07-validasi-ai-dark.png) | ![Rapor Mahasiswa Mobile Dark](./docs/screenshots/mobile-08-rapor-mahasiswa-dark.png) |
-| *Sakelar kapsul Bulan & daftar jadwal paralel bertema gelap.* | *Daftar Tim Dosen Pengampu (*Koordinator* & *Pengajar*) di ponsel.* | *Pemeriksaan draf skor AI & pengesahan nilai nyaman di malam hari.* | *Kartu nilai akhir `88 / 100` & rincian capaian poin per soal.* |
+| **Mode Siang (*Light*)** | **Mode Siang (*Light*)** | **Mode Siang (*Light*)** | **Mode Siang (*Light*)** |
+| ![Portal Mobile Mode Siang](./docs/screenshots/mobile-01-portal-light.png) | ![Kelas Mobile Mode Siang](./docs/screenshots/mobile-02-kelas-light.png) | ![Validasi AI Mobile Mode Siang](./docs/screenshots/mobile-03-validasi-ai-light.png) | ![Jadwal Ujian Mobile Mode Siang](./docs/screenshots/mobile-04-jadwal-light.png) |
+| **Mode Malam (*Dark*)** | **Mode Malam (*Dark*)** | **Mode Malam (*Dark*)** | **Mode Malam (*Dark*)** |
+| ![Portal Mobile Mode Malam](./docs/screenshots/mobile-01-portal-dark.png) | ![Kelas Mobile Mode Malam](./docs/screenshots/mobile-02-kelas-dark.png) | ![Validasi AI Mobile Mode Malam](./docs/screenshots/mobile-03-validasi-ai-dark.png) | ![Jadwal Ujian Mobile Mode Malam](./docs/screenshots/mobile-04-jadwal-dark.png) |
+| *Banner kampus, tab Jadwal/Berita Acara, & kartu mata kuliah.* | *Kode kelas, tombol QR, Tim Dosen Pengampu, & navigasi bawah.* | *Tab `Draf Skor` per soal & bilah bawah `Validasi Nilai`.* | *Ringkasan SKS, kartu ujian `Besok (H-1)`, & navigasi bawah.* |
 
 ---
 
